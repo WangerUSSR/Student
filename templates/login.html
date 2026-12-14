@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login &amp; Sign Up - Registration Portal</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+</head>
+<body>
+<main class="auth-card">
+    <header class="auth-header">
+        <p class="eyebrow">Registration Portal</p>
+        <h1>Welcome</h1>
+        <p class="subtitle">Log in or create an account to continue</p>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <input class="selector-input" type="radio" id="login-view" name="auth-view" {% if mode != "signup" %}checked{% endif %}>
+    <input class="selector-input" type="radio" id="signup-view" name="auth-view" {% if mode == "signup" %}checked{% endif %}>
+
+    <div class="tabs">
+        <label class="tab" for="login-view">Login</label>
+        <label class="tab" for="signup-view">Sign Up</label>
+    </div>
+
+    <section id="login-panel" class="auth-panel">
+        <h2>Account Login</h2>
+        <form method="POST" action="{{ url_for('login') }}">
+            <label class="field-label" for="login-identifier">Username or Email</label>
+            <input class="field-input" id="login-identifier" type="text" name="identifier" placeholder="Enter username or email" autocomplete="username" required>
+
+            <label class="field-label" for="login-password">Password</label>
+            <input class="field-input" id="login-password" type="password" name="password" placeholder="Enter password" autocomplete="current-password" required>
+
+            <label class="remember-row">
+                <input type="checkbox" name="remember_me" value="1">
+                <span>Remember me</span>
+            </label>
+
+            <button class="submit-btn" type="submit">Login</button>
+        </form>
+        <p class="switch-hint">
+            New here? <label class="switch-link" for="signup-view">Create an account</label>
+        </p>
+    </section>
+
+    <section id="signup-panel" class="auth-panel">
+        <h2>Create Account</h2>
+        <form method="POST" action="{{ url_for('signup') }}">
+            <label class="field-label" for="signup-username">Username</label>
+            <input class="field-input" id="signup-username" type="text" name="username" placeholder="3-50 characters" minlength="3" maxlength="50" autocomplete="username" required>
+
+            <label class="field-label" for="signup-email">Email</label>
+            <input class="field-input" id="signup-email" type="email" name="email" placeholder="you@example.com" maxlength="100" autocomplete="email" required>
+
+            <label class="field-label" for="signup-password">Password</label>
+            <input class="field-input" id="signup-password" type="password" name="password" placeholder="Minimum 6 characters" minlength="6" autocomplete="new-password" required>
+
+            <label class="field-label" for="signup-confirm">Confirm Password</label>
+            <input class="field-input" id="signup-confirm" type="password" name="confirm_password" placeholder="Re-enter password" minlength="6" autocomplete="new-password" required>
+
+            <button class="submit-btn" type="submit">Sign Up</button>
+        </form>
+        <p class="switch-hint">
+            Already have an account? <label class="switch-link" for="login-view">Log in</label>
+        </p>
+    </section>
+</main>
+</body>
+</html>

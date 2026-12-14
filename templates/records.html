@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+<div class="top-bar">
+<a href="{{ url_for('register') }}">← Back to Registration</a>
+<div class="user-bar">
+<span class="user-badge">Signed in as <strong>{{ session.get('username') }}</strong></span>
+<form method="POST" action="{{ url_for('logout') }}">
+<button class="logout-btn" type="submit">Logout</button>
+</form>
+</div>
+</div>
+<h2>{{ title }}</h2>
+{% with messages = get_flashed_messages() %}
+{% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}
+{% endwith %}
+{% if record_type == "student" %}
+<form class="search-bar" method="GET" action="{{ url_for('students') }}">
+<input type="search" name="q" value="" placeholder="Search by Student ID or Name..." aria-label="Search students by ID or name">
+<button type="submit">Search</button>
+{% if search_query %}
+<a class="clear-search" href="{{ url_for('students') }}">Show All</a>
+{% endif %}
+</form>
+{% if search_query %}
+<p class="search-status">Showing results for: <strong>{{ search_query }}</strong></p>
+{% endif %}
+{% endif %}
+{% if updated_id %}
+{% if record_type == "student" %}
+<a href="{{ url_for('students') }}">View all students</a>
+{% else %}
+<a href="{{ url_for('teachers') }}">View all teachers</a>
+{% endif %}
+{% endif %}
+<table>
+<thead><tr>
+{% if record_type == "student" %}
+<th>Student ID</th><th>Name</th><th>Date of Birth</th><th>Email</th><th>Phone</th><th>Major</th><th>Year</th><th>Status</th><th>Actions</th>
+{% else %}
+<th>Teacher ID</th><th>Name</th><th>Date of Birth</th><th>Email</th><th>Phone</th><th>Major</th><th>Work Year</th><th>Teach Year</th><th>Status</th><th>Actions</th>
+{% endif %}
+</tr></thead>
+<tbody>
+{% for row in records %}
+<tr class="{% if record_type == 'student' and updated_id == row.student_id %}updated-row{% elif record_type == 'teacher' and updated_id == row.teacher_id|string %}updated-row{% endif %}">
+{% if record_type == "student" %}
+<td>{{ row.student_id }}</td><td>{{ row.student_name }}</td>
+<td>{{ row.date_of_birth or "" }}</td>
+{% else %}
+<td>{{ row.teacher_id }}</td><td>{{ row.teacher_name }}</td>
+<td>{{ row.date_of_birth or "" }}</td>
+{% endif %}
+<td>{{ row.email or "" }}</td><td>{{ row.phone or "" }}</td>
+{% if record_type == "teacher" %}
+<td>{{ row.work_year or "" }}</td><td>{{ row.teach_year or "" }}</td>
+{% else %}
+<td>{{ row.major }}</td><td>{{ row.year or "" }}</td><td>{{ row.status }}</td>
+{% endif %}
+{% if record_type == "teacher" %}
+<td>{{ row.major }}</td><td>{{ row.status }}</td>
+{% endif %}
+<td class="actions">
+{% if record_type == "student" %}
+<a class="update" href="{{ url_for('register', edit_type='student', edit_id=row.student_id) }}">Update</a>
+<form method="POST" action="{{ url_for('delete_student', stuno=row.student_id) }}">
+{% else %}
+<a class="update" href="{{ url_for('register', edit_type='teacher', edit_id=row.teacher_id) }}">Update</a>
+<form method="POST" action="{{ url_for('delete_teacher', teacher_id=row.teacher_id) }}">
+{% endif %}
+<button class="delete" type="submit">Delete</button>
+</form>
+</td>
+</tr>
+{% else %}
+<tr><td colspan="{{ 9 if record_type == 'student' else 10 }}">{{ 'No students found matching "' ~ search_query ~ '".' if search_query else 'No records found.' }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</body>
+</html>

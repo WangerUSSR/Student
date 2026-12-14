@@ -1,0 +1,223 @@
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --background: #f3f5f9;
+    --surface: #ffffff;
+    --text: #24324a;
+    --muted: #64748b;
+    --border: #ccd2dc;
+    --success-bg: #e7f6ec;
+    --success-text: #166534;
+    --error-bg: #fee2e2;
+    --error-text: #991b1b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 24px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #eef2ff 0%, var(--background) 100%);
+    color: var(--text);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 32px 28px;
+    background: var(--surface);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(36, 50, 74, 0.12);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.eyebrow {
+    margin: 0 0 6px;
+    color: var(--primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.auth-header h1 {
+    margin: 0 0 6px;
+    font-size: 1.55rem;
+    color: var(--text);
+}
+
+.subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.message {
+    padding: 11px 13px;
+    margin: 0 0 16px;
+    border-radius: 7px;
+    font-size: 0.92rem;
+    background: var(--success-bg);
+    color: var(--success-text);
+}
+
+.message.error {
+    background: var(--error-bg);
+    color: var(--error-text);
+}
+
+.selector-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    padding: 5px;
+    margin-bottom: 20px;
+    background: #eef2f7;
+    border-radius: 8px;
+}
+
+.tab {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tab:hover {
+    color: var(--text);
+}
+
+#login-view:focus-visible ~ .tabs label[for="login-view"],
+#signup-view:focus-visible ~ .tabs label[for="signup-view"] {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+#login-view:checked ~ .tabs label[for="login-view"],
+#signup-view:checked ~ .tabs label[for="signup-view"] {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+.auth-panel {
+    display: none;
+}
+
+#login-view:checked ~ #login-panel,
+#signup-view:checked ~ #signup-panel {
+    display: block;
+}
+
+.auth-panel h2 {
+    margin: 0 0 14px;
+    font-size: 1.2rem;
+}
+
+.field-label {
+    display: block;
+    margin-top: 13px;
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.field-input {
+    width: 100%;
+    padding: 11px 12px;
+    margin-top: 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.96rem;
+    color: var(--text);
+    background: #ffffff;
+}
+
+.field-input:focus {
+    outline: 2px solid #93c5fd;
+    border-color: var(--primary);
+}
+
+.remember-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 0.9rem;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.remember-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.submit-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.submit-btn:hover {
+    background: var(--primary-dark);
+}
+
+.switch-hint {
+    margin: 16px 0 0;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--muted);
+}
+
+.switch-link {
+    color: var(--primary);
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+    body {
+        padding: 14px 10px;
+    }
+
+    .auth-card {
+        padding: 24px 18px;
+    }
+}
