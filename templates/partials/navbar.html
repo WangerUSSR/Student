@@ -1,0 +1,36 @@
+<nav class="site-nav" aria-label="Main Navigation">
+    <div class="nav-inner">
+        <a class="nav-brand" href="{{ url_for('index') }}" aria-label="{{ university_info.name }} Home">
+            <img class="nav-logo" src="{{ url_for('static', filename=university_info.logo_image) }}" alt="{{ university_info.name }} logo">
+        </a>
+
+        <div class="nav-right">
+            <div class="nav-links">
+                <a class="nav-link {{ 'active' if active_page == 'home' else '' }}" href="{{ url_for('index') }}">Home</a>
+
+                <div class="nav-dropdown">
+                    <a class="nav-link {{ 'active' if active_page == 'register' else '' }}" href="{{ url_for('register', type='student') }}">Register &#9662;</a>
+                    <div class="nav-dropdown-menu">
+                        <a class="nav-dropdown-item" href="{{ url_for('register', type='student') }}">Student Register</a>
+                        <a class="nav-dropdown-item" href="{{ url_for('register', type='teacher') }}">Teacher Register</a>
+                    </div>
+                </div>
+
+                <div class="nav-dropdown">
+                    <a class="nav-link {{ 'active' if active_page in ('students', 'teachers') else '' }}" href="{{ url_for('students') }}">View Info &#9662;</a>
+                    <div class="nav-dropdown-menu">
+                        <a class="nav-dropdown-item" href="{{ url_for('students') }}">Student Info</a>
+                        <a class="nav-dropdown-item" href="{{ url_for('teachers') }}">Teacher Info</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-user">
+                <span class="nav-username">{{ session.get('username') }}</span>
+                <form method="POST" action="{{ url_for('logout') }}">
+                    <button class="nav-logout-btn" type="submit">Logout</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ university_info.name }} - Home</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='layout.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+</head>
+<body>
+{% include "partials/navbar.html" %}
+
+<main class="page-main">
+    <div class="index-wrap">
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="flash-banner">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="hero-card">
+            <div class="hero-image-box">
+                <img src="{{ url_for('static', filename=university_info.hero_image) }}" alt="{{ university_info.name }} campus">
+                <div class="hero-overlay">
+                    <span class="hero-pill">Welcome to Campus</span>
+                </div>
+            </div>
+            <div class="hero-caption">
+                <p class="hero-eyebrow">Official Academic Portal</p>
+                <h1>{{ university_info.name }}</h1>
+                <p class="hero-tagline">{{ university_info.tagline }}</p>
+                <div class="hero-actions">
+                    <a class="hero-btn primary" href="{{ url_for('register') }}">Register Now</a>
+                    <a class="hero-btn secondary" href="{{ url_for('students') }}">View Student Info</a>
+                    <a class="hero-btn secondary" href="{{ url_for('teachers') }}">View Teacher Info</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="about-card">
+            <p class="section-eyebrow">Who We Are</p>
+            <h2 class="section-title">{{ university_info.about_title }}</h2>
+            <div class="about-body">
+                {% for paragraph in university_info.about_paragraphs %}
+                    <p>{{ paragraph }}</p>
+                {% endfor %}
+            </div>
+            <div class="about-highlights">
+                <span class="highlight-pill">5 Specialized Majors</span>
+                <span class="highlight-pill">Modern Computing Labs</span>
+                <span class="highlight-pill">Student &amp; Faculty Portal</span>
+            </div>
+        </section>
+
+        <section class="majors-section">
+            <div class="majors-header">
+                <p class="section-eyebrow">Academic Programs</p>
+                <h2 class="section-title">Our 5 Academic Majors</h2>
+                <p>Explore the five core computing and engineering subjects offered at our university.</p>
+            </div>
+
+            <div class="majors-grid">
+                {% for major in majors_info %}
+                    <article class="major-card">
+                        <div class="major-photo-curve">
+                            <img src="{{ url_for('static', filename=major.image) }}" alt="{{ major.title }} ({{ major.code }})">
+                        </div>
+                        <div class="major-content">
+                            <span class="major-badge">{{ major.code }}</span>
+                            <h3>{{ major.title }}</h3>
+                            <p class="major-focus">{{ major.focus }}</p>
+                            <p class="major-desc">{{ major.description }}</p>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</main>
+
+{% include "partials/footer.html" %}
+</body>
+</html>

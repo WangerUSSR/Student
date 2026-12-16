@@ -1,11 +1,12 @@
 from datetime import timedelta
 from flask import Flask, make_response, render_template, request, redirect, session, url_for, flash
-from auth import authenticate_user, ensure_users_table, login_required, register_user
+from auth import authenticate_user, ensure_login_table, login_required, register_user
 from database import get_connection
 from update import load_edit_record, update_student, update_teacher
 from delete import delete_student_record, delete_teacher_record
 from registration import add_student, add_teacher
 from records import get_student_records, get_teacher_records
+from portal_data import MAJORS_INFO, UNIVERSITY_INFO
 
 app = Flask(__name__)
 app.secret_key = "change-this-secret-key"
@@ -15,6 +16,11 @@ MAJORS = ["CS", "CT", "IT", "SE", "CE"]
 STUDENT_STATUSES = ["Still Learning", "Graduated", "Change Major"]
 TEACHER_STATUSES = ["Teaching", "Stopped"]
 TEACH_YEARS = ["First Year", "Second Year", "Third Year", "Fourth Year", "Fifth Year"]
+
+
+@app.context_processor
+def inject_portal_context():
+    return {"university_info": UNIVERSITY_INFO}
 
 
 def no_store_response(html):
@@ -27,7 +33,7 @@ def no_store_response(html):
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if session.get("user_id"):
-        return redirect(url_for("register"))
+        return redirect(url_for("index"))
 
     if request.method == "POST":
         identifier = request.form.get("identifier", "").strip()
@@ -49,7 +55,7 @@ def login():
         session["username"] = user["username"]
         session.permanent = remember_me
         flash(f"Welcome back, {user['username']}!")
-        return redirect(url_for("register"))
+        return redirect(url_for("index"))
 
     mode = request.args.get("mode", "login")
     if mode not in ("login", "signup"):
@@ -60,7 +66,7 @@ def login():
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
     if session.get("user_id"):
-        return redirect(url_for("register"))
+        return redirect(url_for("index"))
 
     if request.method == "GET":
         return redirect(url_for("login", mode="signup"))
@@ -76,7 +82,7 @@ def signup():
         session["user_id"] = user["id"]
         session["username"] = user["username"]
         flash(f"Account created successfully! Welcome, {user['username']}.")
-        return redirect(url_for("register"))
+        return redirect(url_for("index"))
     except Exception as error:
         flash(f"{error}", "error")
         return redirect(url_for("login", mode="signup"))
@@ -89,12 +95,23 @@ def logout():
     return redirect(url_for("login"))
 
 
-@app.route("/", methods=["GET", "POST"])
+@app.route("/")
+@login_required
+def index():
+    return no_store_response(render_template(
+        "index.html",
+        majors_info=MAJORS_INFO,
+        active_page="home",
+    ))
+
+
+@app.route("/register", methods=["GET", "POST"])
 @login_required
 def register():
     if request.method == "POST":
         person_type = request.form.get("person_type")
         edit_id = request.form.get("edit_id", "").strip()
+        record_id = request.form.get("record_id")
         name = request.form.get("name", "").strip()
         date_of_birth = request.form.get("date_of_birth", "").strip() or None
         email = request.form.get("email", "").strip() or None
@@ -105,14 +122,18 @@ def register():
         work_year_text = request.form.get("work_year", "").strip()
         status = request.form.get("status")
 
-        edit_target = (
-            url_for("register", edit_type=person_type, edit_id=edit_id)
-            if edit_id and person_type in ("student", "teacher")
-            else url_for("register")
-        )
         if person_type not in ("student", "teacher"):
             flash("Please choose Student or Teacher.")
             return redirect(url_for("register"))
+
+        edit_target = (
+            url_for("register", edit_type=person_type, edit_id=edit_id)
+            if edit_id
+            else url_for("register", type=person_type)
+        )
+        if edit_id and (record_id is None or not record_id.strip()):
+            flash("ID cannot be null or empty when updating.")
+            return redirect(edit_target)
         if not name or major not in MAJORS or not year_text:
             flash("Please enter name, valid major, and year.")
             return redirect(edit_target)
@@ -157,6 +178,7 @@ def register():
                     update_student(
                         connection, cursor, edit_id, name, date_of_birth,
                         email, phone, major, year, status,
+                        record_id=record_id,
                     )
                     return redirect(url_for("students"))
 
@@ -173,7 +195,7 @@ def register():
                     update_teacher(
                         connection, cursor, edit_id, name, date_of_birth,
                         email, phone, major, work_year, year, status,
-                        TEACH_YEARS,
+                        TEACH_YEARS, record_id=record_id,
                     )
                     return redirect(url_for("teachers"))
 
@@ -195,15 +217,24 @@ def register():
             if connection:
                 connection.close()
 
-        return redirect(url_for("register"))
+        return redirect(url_for("register", type=person_type))
+
+    reg_type = request.args.get("type", "student").strip().lower()
+    if reg_type not in ("student", "teacher"):
+        reg_type = "student"
 
     edit_type = request.args.get("edit_type")
     edit_id = request.args.get("edit_id", "").strip()
     edit_record = None
-    if edit_type or edit_id:
-        if edit_type not in ("student", "teacher") or not edit_id:
+    if edit_type is not None or "edit_id" in request.args:
+        if edit_type not in ("student", "teacher"):
             flash("Invalid record to update.")
-            return redirect(url_for("register"))
+            return redirect(url_for("index"))
+        if not edit_id:
+            flash("ID cannot be null or empty when updating a record.")
+            return redirect(url_for(
+                "students" if edit_type == "student" else "teachers"
+            ))
 
         try:
             edit_record = load_edit_record(edit_type, edit_id)
@@ -212,9 +243,10 @@ def register():
                 return redirect(url_for(
                     "students" if edit_type == "student" else "teachers"
                 ))
+            reg_type = edit_type
         except Exception as error:
             flash(f"Error loading record: {error}")
-            return redirect(url_for("register"))
+            return redirect(url_for("register", type=edit_type))
 
     return no_store_response(render_template(
         "register.html",
@@ -222,9 +254,11 @@ def register():
         student_statuses=STUDENT_STATUSES,
         teacher_statuses=TEACHER_STATUSES,
         teach_years=TEACH_YEARS,
+        reg_type=reg_type,
         editing_type=edit_type,
         editing_id=edit_id,
         edit_record=edit_record,
+        active_page="register",
     ))
 
 
@@ -251,7 +285,7 @@ def students():
     return no_store_response(render_template(
         "records.html", title="Student Records", records=records,
         record_type="student", updated_id=updated_id,
-        search_query=search_query,
+        search_query=search_query, active_page="students",
     ))
 
 
@@ -259,14 +293,15 @@ def students():
 @login_required
 def teachers():
     updated_id = request.args.get("updated", "").strip()
-    records = get_teacher_records(updated_id)
+    search_query = request.args.get("q", "").strip()
+    records = get_teacher_records(updated_id, search_query)
     return no_store_response(render_template(
         "records.html", title="Teacher Records", records=records,
         record_type="teacher", updated_id=updated_id,
-        search_query="",
+        search_query=search_query, active_page="teachers",
     ))
 
 
 if __name__ == "__main__":
-    ensure_users_table()
+    ensure_login_table()
     app.run(debug=True)

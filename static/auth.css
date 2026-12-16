@@ -1,11 +1,11 @@
 :root {
-    --primary: #2563eb;
-    --primary-dark: #1d4ed8;
-    --background: #f3f5f9;
+    --primary: #2d6a1e;
+    --primary-dark: #1b4332;
+    --background: #f5f9ec;
     --surface: #ffffff;
-    --text: #24324a;
-    --muted: #64748b;
-    --border: #ccd2dc;
+    --text: #14261a;
+    --muted: #556b5d;
+    --border: #cbd8c0;
     --success-bg: #e7f6ec;
     --success-text: #166534;
     --error-bg: #fee2e2;
@@ -24,7 +24,7 @@ body {
     align-items: center;
     justify-content: center;
     font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #eef2ff 0%, var(--background) 100%);
+    background: linear-gradient(135deg, #ecfccb 0%, var(--background) 100%);
     color: var(--text);
 }
 
@@ -159,7 +159,7 @@ body {
 }
 
 .field-input:focus {
-    outline: 2px solid #93c5fd;
+    outline: 2px solid #bef264;
     border-color: var(--primary);
 }
 

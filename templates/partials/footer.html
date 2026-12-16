@@ -1,0 +1,33 @@
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-left">
+            <div class="footer-about">
+                <h3>{{ university_info.name }}</h3>
+                <p>{{ university_info.tagline }}</p>
+            </div>
+            <div class="footer-details">
+                <div class="footer-block">
+                    <h4>Location</h4>
+                    <p>{{ university_info.location }}</p>
+                </div>
+                <div class="footer-block">
+                    <h4>Unimail</h4>
+                    <p><a href="mailto:{{ university_info.unimail }}">{{ university_info.unimail }}</a></p>
+                </div>
+                <div class="footer-block">
+                    <h4>Contact</h4>
+                    <p><a href="tel:{{ university_info.contact | replace(' ', '') }}">{{ university_info.contact }}</a></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-right">
+            <div class="footer-photo-frame">
+                <img src="{{ url_for('static', filename=university_info.hero_image) }}" alt="{{ university_info.name }} campus">
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        &copy; {{ university_info.name }} &middot; Student &amp; Teacher Registration Portal
+    </div>
+</footer>

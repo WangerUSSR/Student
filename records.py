@@ -45,11 +45,20 @@ def get_student_records(updated_id="", search_query=""):
         connection.close()
 
 
-def get_teacher_records(updated_id=""):
+def get_teacher_records(updated_id="", search_query=""):
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
     try:
-        if updated_id:
+        search_query = (search_query or "").strip()
+        if search_query:
+            pattern = f"%{_escape_like(search_query)}%"
+            cursor.execute("""
+                SELECT * FROM teachers
+                WHERE LOWER(TRIM(COALESCE(teacher_id, ''))) LIKE LOWER(%s)
+                   OR LOWER(TRIM(COALESCE(teacher_name, ''))) LIKE LOWER(%s)
+                ORDER BY teacher_id ASC
+            """, (pattern, pattern))
+        elif updated_id:
             cursor.execute(
                 "SELECT * FROM teachers WHERE teacher_id = %s ORDER BY teacher_id ASC",
                 (updated_id,),

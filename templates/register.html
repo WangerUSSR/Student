@@ -3,41 +3,39 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Student and Teacher Registration</title>
+<title>{{ "Update Teacher" if editing_type == "teacher" else ("Update Student" if editing_type == "student" else ("Teacher Registration" if reg_type == "teacher" else "Student Registration")) }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='layout.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<div class="container">
+{% include "partials/navbar.html" %}
+<main class="page-main">
+<div class="container form-container">
 <div class="top-bar">
-<div class="user-bar">
-<span class="user-badge">Signed in as <strong>{{ session.get('username') }}</strong></span>
-<form method="POST" action="{{ url_for('logout') }}">
-<button class="logout-btn" type="submit">Logout</button>
-</form>
-</div>
+<a class="back-home-link" href="{{ url_for('index') }}">&larr; Back to Home</a>
 </div>
 <header class="page-header">
 <p class="eyebrow">Registration portal</p>
-<h1>Student and Teacher Registration</h1>
+<h1>
+{% if editing_type == "teacher" %}Update Teacher
+{% elif editing_type == "student" %}Update Student
+{% elif reg_type == "teacher" %}Teacher Registration
+{% else %}Student Registration{% endif %}
+</h1>
 </header>
 {% with messages = get_flashed_messages() %}
 {% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}
 {% endwith %}
 
-<h2>Choose Registration Type</h2>
-<input class="selector-input" type="radio" id="student-view" name="registration-view" {% if editing_type != "teacher" %}checked{% endif %}>
-<input class="selector-input" type="radio" id="teacher-view" name="registration-view" {% if editing_type == "teacher" %}checked{% endif %}>
-<div class="tabs">
-<label class="tab" for="student-view">Student</label>
-<label class="tab" for="teacher-view">Teacher</label>
-</div>
-
-<section id="student" class="form-panel">
-<h2>{{ "Update Student" if editing_type == "student" else "Student Registration" }}</h2>
-{% if editing_type == "student" %}<p>Updating student ID: {{ editing_id }}</p>{% endif %}
+{% if (editing_type or reg_type) != "teacher" %}
+<section id="student" class="form-panel active">
 <form method="POST">
 <input type="hidden" name="person_type" value="student">
 <input type="hidden" name="edit_id" value="{{ editing_id if editing_type == 'student' else '' }}">
+{% if editing_type == "student" %}
+<label>Student ID <span class="required-mark">*</span></label>
+<input name="record_id" value="{{ editing_id }}" placeholder="ID cannot be empty" required>
+{% endif %}
 <label>Student Name</label><input name="name" value="{{ edit_record.student_name if editing_type == 'student' else '' }}" required>
 <label>Date of Birth</label><input type="date" name="date_of_birth" value="{{ (edit_record.date_of_birth or '') if editing_type == 'student' else '' }}">
 <label>Email</label><input type="email" name="email" value="{{ (edit_record.email or '') if editing_type == 'student' else '' }}">
@@ -55,13 +53,15 @@
 <button class="submit" type="submit">{{ "Update Student" if editing_type == "student" else "Add Student" }}</button>
 </form>
 </section>
-
-<section id="teacher" class="form-panel">
-<h2>{{ "Update Teacher" if editing_type == "teacher" else "Teacher Registration" }}</h2>
-{% if editing_type == "teacher" %}<p>Updating teacher ID: {{ editing_id }}</p>{% endif %}
+{% else %}
+<section id="teacher" class="form-panel active">
 <form method="POST">
 <input type="hidden" name="person_type" value="teacher">
 <input type="hidden" name="edit_id" value="{{ editing_id if editing_type == 'teacher' else '' }}">
+{% if editing_type == "teacher" %}
+<label>Teacher ID <span class="required-mark">*</span></label>
+<input name="record_id" value="{{ editing_id }}" placeholder="ID cannot be empty" required>
+{% endif %}
 <label>Teacher Name</label><input name="name" value="{{ edit_record.teacher_name if editing_type == 'teacher' else '' }}" required>
 <label>Date of Birth</label><input type="date" name="date_of_birth" value="{{ (edit_record.date_of_birth or '') if editing_type == 'teacher' else '' }}">
 <label>Email</label><input type="email" name="email" value="{{ (edit_record.email or '') if editing_type == 'teacher' else '' }}">
@@ -88,15 +88,9 @@
 <button class="submit" type="submit">{{ "Update Teacher" if editing_type == "teacher" else "Add Teacher" }}</button>
 </form>
 </section>
-
-<hr>
-<section class="record-links">
-<h2>View Records</h2>
-<div class="link-actions">
-<a class="secondary-link" href="{{ url_for('students') }}">View Students</a>
-<a class="secondary-link" href="{{ url_for('teachers') }}">View Teachers</a>
+{% endif %}
 </div>
-</section>
-</div>
+</main>
+{% include "partials/footer.html" %}
 </body>
 </html>

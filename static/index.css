@@ -1,0 +1,322 @@
+.index-wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+}
+
+.flash-banner {
+    padding: 14px 20px;
+    border-radius: 0;
+    border-left: 5px solid #16a34a;
+    background: #ecfdf5;
+    color: #166534;
+    font-weight: 600;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+}
+
+.section-eyebrow {
+    margin: 0 0 6px;
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+/* University Hero Section */
+.hero-card {
+    background: var(--surface);
+    border: 1px solid rgba(203, 213, 225, 0.7);
+    border-radius: 0;
+    overflow: hidden;
+    box-shadow: 0 20px 48px rgba(15, 23, 42, 0.1);
+}
+
+.hero-image-box {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0;
+    background: #ecfccb;
+}
+
+.hero-image-box img {
+    display: block;
+    width: 100%;
+    height: clamp(220px, 38vw, 450px);
+    object-fit: cover;
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    padding: 24px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0) 45%, rgba(15, 23, 42, 0.25) 100%);
+    pointer-events: none;
+}
+
+.hero-pill {
+    padding: 8px 16px;
+    border-radius: 0;
+    background: rgba(20, 38, 26, 0.84);
+    color: #ccfb5d;
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(6px);
+}
+
+.hero-caption {
+    padding: clamp(20px, 3.5vw, 36px) clamp(16px, 4vw, 36px);
+    text-align: center;
+}
+
+.hero-eyebrow {
+    margin: 0 0 8px;
+    color: var(--primary);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.hero-caption h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+    font-weight: 800;
+    color: var(--text);
+}
+
+.hero-tagline {
+    margin: 0 auto;
+    max-width: 700px;
+    color: var(--muted);
+    font-size: 1.06rem;
+    line-height: 1.6;
+}
+
+.hero-actions {
+    margin-top: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.hero-btn {
+    display: inline-block;
+    padding: 12px 24px;
+    border-radius: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.hero-btn.primary {
+    background: linear-gradient(135deg, #2d6a1e, #1b4332);
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(27, 67, 50, 0.24);
+}
+
+.hero-btn.primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(27, 67, 50, 0.34);
+}
+
+.hero-btn.secondary {
+    background: #ecfccb;
+    color: #14261a;
+    border: 1px solid #bef264;
+}
+
+.hero-btn.secondary:hover {
+    background: #d9f99d;
+    transform: translateY(-2px);
+}
+
+/* About the University Section */
+.about-card {
+    background: var(--surface);
+    border: 1px solid rgba(203, 213, 225, 0.7);
+    border-top: 6px solid var(--primary);
+    border-radius: 0;
+    padding: 38px 40px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.07);
+    text-align: center;
+}
+
+.section-title {
+    margin: 0 0 16px;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--text);
+}
+
+.about-body {
+    max-width: 840px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.about-body p {
+    margin: 0;
+    color: var(--text-body);
+    font-size: 1.03rem;
+    line-height: 1.75;
+}
+
+.about-highlights {
+    margin-top: 24px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.highlight-pill {
+    padding: 9px 18px;
+    border-radius: 0;
+    background: #f4fce3;
+    border: 1px solid #d9f99d;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+/* 5 Majors Section */
+.majors-section {
+    background: var(--surface);
+    border: 1px solid rgba(203, 213, 225, 0.7);
+    border-radius: 0;
+    padding: 40px 32px 44px;
+    box-shadow: 0 16px 38px rgba(15, 23, 42, 0.08);
+}
+
+.majors-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.majors-header p:last-child {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 1rem;
+}
+
+/* Flexbox wrap centers the 2 cards on row 2 beneath the 3 cards on row 1 */
+.majors-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 26px;
+}
+
+.major-card {
+    flex: 1 1 280px;
+    max-width: 372px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.major-card:hover {
+    transform: translateY(-6px);
+    border-color: #a3e635;
+    box-shadow: 0 18px 36px rgba(45, 106, 30, 0.16);
+}
+
+.major-photo-curve {
+    overflow: hidden;
+    border-radius: 0;
+    background: #ecfccb;
+}
+
+.major-photo-curve img {
+    display: block;
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.major-card:hover .major-photo-curve img {
+    transform: scale(1.04);
+}
+
+.major-content {
+    padding: 20px 24px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.major-badge {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 5px 14px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+
+.major-content h3 {
+    margin: 4px 0 0;
+    font-size: 1.24rem;
+    font-weight: 800;
+    color: var(--text);
+}
+
+.major-focus {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.major-desc {
+    margin: 4px 0 0;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: #475569;
+}
+
+@media (max-width: 720px) {
+    .hero-image-box img {
+        height: 250px;
+    }
+
+    .hero-caption {
+        padding: 22px 18px 26px;
+    }
+
+    .hero-caption h1 {
+        font-size: 1.6rem;
+    }
+
+    .about-card,
+    .majors-section {
+        padding: 26px 18px;
+        border-radius: 0;
+    }
+
+    .major-card {
+        max-width: 100%;
+    }
+}
