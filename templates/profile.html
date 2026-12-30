@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile - {{ university_info.name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='layout.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='profile.css') }}">
+</head>
+<body>
+{% include "partials/navbar.html" %}
+<main class="page-main g-profile-main">
+<div class="g-profile-shell">
+    <div class="g-topbar">
+        <a class="g-back-link" href="{{ url_for('admin_dashboard') if is_admin else url_for('index') }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5"></path>
+                <path d="m12 19-7-7 7-7"></path>
+            </svg>
+            Back to Home
+        </a>
+    </div>
+
+    <header class="g-hero">
+        <div class="g-avatar-wrap">
+            <div class="g-avatar" id="profile-avatar-preview">
+                {% if current_user_photo %}
+                    <img src="{{ url_for('static', filename=current_user_photo) }}" alt="{{ session.get('username') }} profile photo">
+                {% else %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8.5" r="3.8"></circle>
+                        <path d="M4.5 20c0-3.8 3.4-6.5 7.5-6.5s7.5 2.7 7.5 6.5"></path>
+                    </svg>
+                {% endif %}
+            </div>
+            {% if not is_admin %}
+                <label class="g-avatar-cam" for="profile-photo-input" title="Change profile photo" aria-label="Change profile photo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                        <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                </label>
+            {% endif %}
+        </div>
+        <h1>Hi, {{ session.get('username') }}</h1>
+        <p class="g-hero-email">{{ user_info.email if user_info else 'Administrator account' }}</p>
+        <p class="g-hero-sub">Manage your info, security, and appearance to make the portal work better for you.</p>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="g-alert {{ 'is-error' if category == 'error' else 'is-success' }}" role="status">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    {% if category == 'error' %}
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 8v4M12 16h.01"></path>
+                    {% else %}
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="m9 12 2 2 4-4"></path>
+                    {% endif %}
+                </svg>
+                <span>{{ message }}</span>
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="g-cards-stack">
+        <!-- Basic info card -->
+        <section class="g-card" aria-labelledby="basic-info-heading">
+            <div class="g-card-head">
+                <h2 id="basic-info-heading">Basic info</h2>
+                <p>Some info may be visible in the portal navigation bar.</p>
+            </div>
+
+            <!-- Profile photo row -->
+            <div class="g-row">
+                <div class="g-row-label">
+                    <h3>Change Profile Photo</h3>
+                    <span>PNG, JPG, GIF, WEBP, or BMP (max 10 MB)</span>
+                </div>
+                <div class="g-row-control">
+                    <form id="g-photo-form" class="g-inline-form g-photo-form" method="POST" action="{{ url_for('update_profile_photo') }}" enctype="multipart/form-data">
+                        <label class="g-file-btn {{ 'is-disabled' if is_admin else '' }}" for="profile-photo-input">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <span id="g-file-name">Choose photo</span>
+                        </label>
+                        <input id="profile-photo-input" class="g-hidden-file" type="file" name="profile_photo" accept=".png,.jpg,.jpeg,.jfif,.gif,.webp,.bmp,image/*" required {{ 'disabled' if is_admin else '' }}>
+                        <button class="g-btn-primary" id="g-photo-submit" type="submit" {{ 'disabled' if is_admin else '' }}>Upload</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Account name row -->
+            <div class="g-row">
+                <div class="g-row-label">
+                    <h3>Change Account Name</h3>
+                    <span>Displayed beside your profile icon</span>
+                </div>
+                <div class="g-row-control">
+                    <form class="g-inline-form" method="POST" action="{{ url_for('update_profile_name') }}">
+                        <input class="g-input" id="account-name-input" type="text" name="username"
+                               minlength="3" maxlength="50" required value="{{ session.get('username') }}"
+                               aria-label="Account Name" {{ 'disabled' if is_admin else '' }}>
+                        <button class="g-btn-primary" type="submit" {{ 'disabled' if is_admin else '' }}>Save</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Email row -->
+            <div class="g-row g-row-last">
+                <div class="g-row-label">
+                    <h3>Change Email</h3>
+                    <span>Used for signing in to your account</span>
+                </div>
+                <div class="g-row-control">
+                    <form class="g-inline-form" method="POST" action="{{ url_for('update_profile_email') }}">
+                        <input class="g-input" id="account-email-input" type="email" name="email"
+                               maxlength="100" required
+                               value="{{ user_info.email if user_info else '' }}"
+                               placeholder="{{ 'Administrator account' if is_admin else 'you@example.com' }}"
+                               aria-label="Email Address" {{ 'disabled' if is_admin else '' }}>
+                        <button class="g-btn-primary" type="submit" {{ 'disabled' if is_admin else '' }}>Save</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Security / Password card -->
+        <section class="g-card" aria-labelledby="security-heading">
+            <div class="g-card-head">
+                <h2 id="security-heading">Change Password</h2>
+                <p>Keep your account secure with a strong password (at least 6 characters).</p>
+            </div>
+            <form class="g-password-body" method="POST" action="{{ url_for('update_profile_password') }}">
+                <div class="g-field">
+                    <label for="current-password">Current Password</label>
+                    <div class="g-password-input-wrap">
+                        <input class="g-input" id="current-password" type="password" name="current_password"
+                               autocomplete="current-password" placeholder="Enter current password" required {{ 'disabled' if is_admin else '' }}>
+                        <button class="g-password-toggle" type="button" aria-label="Show password" aria-controls="current-password" aria-pressed="false" {{ 'disabled' if is_admin else '' }}>
+                            <svg class="password-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path class="password-icon-slash" d="M4 4l16 16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="g-field-pair">
+                    <div class="g-field">
+                        <label for="new-password">New Password</label>
+                        <div class="g-password-input-wrap">
+                            <input class="g-input" id="new-password" type="password" name="new_password"
+                                   autocomplete="new-password" minlength="6" placeholder="At least 6 characters" required {{ 'disabled' if is_admin else '' }}>
+                            <button class="g-password-toggle" type="button" aria-label="Show password" aria-controls="new-password" aria-pressed="false" {{ 'disabled' if is_admin else '' }}>
+                                <svg class="password-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                    <path class="password-icon-slash" d="M4 4l16 16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="g-field">
+                        <label for="confirm-password">Confirm Password</label>
+                        <div class="g-password-input-wrap">
+                            <input class="g-input" id="confirm-password" type="password" name="confirm_password"
+                                   autocomplete="new-password" minlength="6" placeholder="Re-enter new password" required {{ 'disabled' if is_admin else '' }}>
+                            <button class="g-password-toggle" type="button" aria-label="Show password" aria-controls="confirm-password" aria-pressed="false" {{ 'disabled' if is_admin else '' }}>
+                                <svg class="password-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                    <path class="password-icon-slash" d="M4 4l16 16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="g-form-footer">
+                    <button class="g-btn-primary" type="submit" {{ 'disabled' if is_admin else '' }}>Update Password</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Appearance card -->
+        <section class="g-card" aria-labelledby="appearance-heading">
+            <div class="g-row g-row-last">
+                <div class="g-row-label">
+                    <h2 class="g-inline-h2" id="appearance-heading">Appearance</h2>
+                    <span>Choose White Mode or Dark Mode across the portal</span>
+                </div>
+                <div class="g-row-control">
+                    <div class="g-segmented" role="group" aria-label="Theme mode">
+                        <button class="g-seg-btn" type="button" data-theme-choice="light">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="4"></circle>
+                                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                            </svg>
+                            White Mode
+                        </button>
+                        <button class="g-seg-btn" type="button" data-theme-choice="dark">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                            Dark Mode
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Session / Log Out card -->
+        <section class="g-card g-logout-card" aria-labelledby="session-heading">
+            <div class="g-row g-row-last">
+                <div class="g-row-label">
+                    <h2 class="g-inline-h2" id="session-heading">Session</h2>
+                    <span>Sign out of your account on this browser</span>
+                </div>
+                <div class="g-row-control">
+                    <form method="POST" action="{{ url_for('logout') }}">
+                        <button class="g-btn-logout" type="submit">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                            Log Out
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+</main>
+{% include "partials/footer.html" %}
+<script>
+(function () {
+    var buttons = document.querySelectorAll("[data-theme-choice]");
+    function applyTheme(theme) {
+        var resolved = theme === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", resolved);
+        try {
+            localStorage.setItem("portal_theme", resolved);
+        } catch (e) {}
+        buttons.forEach(function (btn) {
+            var isActive = btn.getAttribute("data-theme-choice") === resolved;
+            btn.classList.toggle("is-active", isActive);
+            btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+        });
+    }
+
+    var current = document.documentElement.getAttribute("data-theme") || "light";
+    applyTheme(current);
+
+    buttons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            applyTheme(btn.getAttribute("data-theme-choice"));
+        });
+    });
+
+    document.querySelectorAll(".g-password-toggle").forEach(function (toggleBtn) {
+        toggleBtn.addEventListener("click", function () {
+            var targetId = toggleBtn.getAttribute("aria-controls");
+            var input = targetId ? document.getElementById(targetId) : null;
+            if (!input) return;
+            var isVisible = input.type === "password";
+            input.type = isVisible ? "text" : "password";
+            toggleBtn.setAttribute("aria-label", isVisible ? "Hide password" : "Show password");
+            toggleBtn.setAttribute("aria-pressed", String(isVisible));
+        });
+    });
+
+    var fileInput = document.getElementById("profile-photo-input");
+    var fileLabel = document.getElementById("g-file-name");
+    var avatarBox = document.getElementById("profile-avatar-preview");
+    var navAvatarBox = document.querySelector(".nav-profile-avatar");
+    var photoForm = document.getElementById("g-photo-form");
+    var photoBtn = document.getElementById("g-photo-submit");
+    if (fileInput) {
+        fileInput.addEventListener("change", function () {
+            var file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+            if (fileLabel) fileLabel.textContent = "Uploading...";
+            if (photoBtn) photoBtn.disabled = true;
+            if (file.type && file.type.indexOf("image/") === 0) {
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    [avatarBox, navAvatarBox].forEach(function (box) {
+                        if (!box) return;
+                        box.innerHTML = "";
+                        var img = document.createElement("img");
+                        img.src = ev.target.result;
+                        img.alt = "Profile photo preview";
+                        box.appendChild(img);
+                    });
+                };
+                reader.readAsDataURL(file);
+            }
+            if (photoForm) {
+                photoForm.submit();
+            }
+        });
+    }
+})();
+</script>
+</body>
+</html>

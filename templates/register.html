@@ -13,6 +13,15 @@
 <div class="container form-container">
 <div class="top-bar">
 <a class="back-home-link" href="{{ url_for('index') }}">&larr; Back to Home</a>
+{% if editing_type %}
+<a class="secondary-link" href="{{ url_for('students') if editing_type == 'student' else url_for('teachers') }}">
+View {{ 'Student' if editing_type == 'student' else 'Teacher' }} Info
+</a>
+{% else %}
+<a class="secondary-link" href="{{ url_for('students') if reg_type != 'teacher' else url_for('teachers') }}">
+View {{ 'Student' if reg_type != 'teacher' else 'Teacher' }} Info
+</a>
+{% endif %}
 </div>
 <header class="page-header">
 <p class="eyebrow">Registration portal</p>
@@ -30,11 +39,13 @@
 {% if (editing_type or reg_type) != "teacher" %}
 <section id="student" class="form-panel active">
 <form method="POST">
+{% set saved_year = edit_record.year|int if editing_type == 'student' else 0 %}
 <input type="hidden" name="person_type" value="student">
 <input type="hidden" name="edit_id" value="{{ editing_id if editing_type == 'student' else '' }}">
+{% if not editing_type %}<p class="approval-note">Your registration will be reviewed by an administrator before it appears in the student directory.</p>{% endif %}
 {% if editing_type == "student" %}
 <label>Student ID <span class="required-mark">*</span></label>
-<input name="record_id" value="{{ editing_id }}" placeholder="ID cannot be empty" required>
+<input name="record_id" value="{{ editing_id }}" placeholder="ID cannot be empty" readonly required>
 {% endif %}
 <label>Student Name</label><input name="name" value="{{ edit_record.student_name if editing_type == 'student' else '' }}" required>
 <label>Date of Birth</label><input type="date" name="date_of_birth" value="{{ (edit_record.date_of_birth or '') if editing_type == 'student' else '' }}">
@@ -45,12 +56,16 @@
 <option value="" {% if editing_type != "student" %}selected{% endif %}>Choose major</option>
 {% for major in majors %}<option value="{{ major }}" {% if editing_type == "student" and edit_record.major == major %}selected{% endif %}>{{ major }}</option>{% endfor %}
 </select>
-<label>Student Year</label><input type="number" name="year" value="{{ (edit_record.year or '') if editing_type == 'student' else '' }}" placeholder="2026" min="2000" max="2100" required>
+<label>Student Year (Calendar Year)</label>
+<input type="number" name="year" value="{{ saved_year if editing_type == 'student' else '' }}" placeholder="2026" {% if saved_year not in [1, 2, 3, 4, 5] %}min="2000" max="2100"{% endif %} required>
+{% if editing_type == "student" and saved_year in [1, 2, 3, 4, 5] %}
+<small>Existing academic-year value. Keep it unchanged or enter a calendar year.</small>
+{% endif %}
 <label>Status</label>
 <select name="status" required>
 {% for status in student_statuses %}<option value="{{ status }}" {% if editing_type == "student" and edit_record.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}
 </select>
-<button class="submit" type="submit">{{ "Update Student" if editing_type == "student" else "Add Student" }}</button>
+<button class="submit" type="submit">{{ "Update Student" if editing_type == "student" else "Submit for Approval" }}</button>
 </form>
 </section>
 {% else %}
@@ -59,8 +74,13 @@
 <input type="hidden" name="person_type" value="teacher">
 <input type="hidden" name="edit_id" value="{{ editing_id if editing_type == 'teacher' else '' }}">
 {% if editing_type == "teacher" %}
+<p class="approval-note">This teacher's existing ID is kept unless the major or work year changes. Any new ID uses a three-digit sequence, like CS2026001.</p>
+{% else %}
+<p class="approval-note">Your registration will be reviewed by an administrator. After approval, a teacher ID is assigned automatically in the student-style format, such as CS2026001, CS2026002.</p>
+{% endif %}
+{% if editing_type == "teacher" %}
 <label>Teacher ID <span class="required-mark">*</span></label>
-<input name="record_id" value="{{ editing_id }}" placeholder="ID cannot be empty" required>
+<input name="record_id" value="{{ editing_id }}" placeholder="ID cannot be empty" readonly required>
 {% endif %}
 <label>Teacher Name</label><input name="name" value="{{ edit_record.teacher_name if editing_type == 'teacher' else '' }}" required>
 <label>Date of Birth</label><input type="date" name="date_of_birth" value="{{ (edit_record.date_of_birth or '') if editing_type == 'teacher' else '' }}">
@@ -85,7 +105,7 @@
 <select name="status" required>
 {% for status in teacher_statuses %}<option value="{{ status }}" {% if editing_type == "teacher" and edit_record.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}
 </select>
-<button class="submit" type="submit">{{ "Update Teacher" if editing_type == "teacher" else "Add Teacher" }}</button>
+<button class="submit" type="submit">{{ "Update Teacher" if editing_type == "teacher" else "Submit for Approval" }}</button>
 </form>
 </section>
 {% endif %}

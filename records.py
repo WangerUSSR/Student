@@ -22,22 +22,14 @@ def get_student_records(updated_id="", search_query=""):
                 FROM student
                 WHERE LOWER(TRIM(COALESCE(stuno, ''))) LIKE LOWER(%s)
                    OR LOWER(TRIM(COALESCE(name, ''))) LIKE LOWER(%s)
-                ORDER BY stuno ASC
+                ORDER BY major, year, stuno
             """, (pattern, pattern))
-        elif updated_id:
-            cursor.execute("""
-                SELECT stuno AS student_id, name AS student_name, date_of_birth,
-                       email, phone, major, year, status
-                FROM student
-                WHERE stuno = %s
-                ORDER BY stuno ASC
-            """, (updated_id,))
         else:
             cursor.execute("""
                 SELECT stuno AS student_id, name AS student_name, date_of_birth,
                        email, phone, major, year, status
                 FROM student
-                ORDER BY stuno ASC
+                ORDER BY major, year, stuno
             """)
         return cursor.fetchall()
     finally:
@@ -56,15 +48,12 @@ def get_teacher_records(updated_id="", search_query=""):
                 SELECT * FROM teachers
                 WHERE LOWER(TRIM(COALESCE(teacher_id, ''))) LIKE LOWER(%s)
                    OR LOWER(TRIM(COALESCE(teacher_name, ''))) LIKE LOWER(%s)
-                ORDER BY teacher_id ASC
+                ORDER BY major, work_year, teacher_id
             """, (pattern, pattern))
-        elif updated_id:
-            cursor.execute(
-                "SELECT * FROM teachers WHERE teacher_id = %s ORDER BY teacher_id ASC",
-                (updated_id,),
-            )
         else:
-            cursor.execute("SELECT * FROM teachers ORDER BY teacher_id ASC")
+            cursor.execute(
+                "SELECT * FROM teachers ORDER BY major, work_year, teacher_id"
+            )
         return cursor.fetchall()
     finally:
         cursor.close()

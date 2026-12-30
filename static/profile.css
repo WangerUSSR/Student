@@ -1,0 +1,570 @@
+/* Google Account / Material 3 inspired Profile Design */
+:root {
+    --g-bg: #f8fafd;
+    --g-surface: #ffffff;
+    --g-border: #dadce0;
+    --g-divider: #e8eaed;
+    --g-ink: #202124;
+    --g-muted: #5f6368;
+    --g-blue: #1a73e8;
+    --g-blue-hover: #1765cc;
+    --g-blue-soft: #e8f0fe;
+    --g-tonal: #f1f3f4;
+    --g-red: #d93025;
+    --g-red-soft: #fce8e6;
+    --g-green: #137333;
+    --g-green-soft: #e6f4ea;
+}
+
+:root[data-theme="dark"] {
+    --g-bg: #131314;
+    --g-surface: #1e1f20;
+    --g-border: #3c4043;
+    --g-divider: #303134;
+    --g-ink: #e3e3e3;
+    --g-muted: #9aa0a6;
+    --g-blue: #8ab4f8;
+    --g-blue-hover: #aecbfa;
+    --g-blue-soft: #1b2a42;
+    --g-tonal: #282a2c;
+    --g-red: #f28b82;
+    --g-red-soft: #3c1f1f;
+    --g-green: #81c995;
+    --g-green-soft: #1b3123;
+}
+
+.g-profile-main {
+    background: var(--g-bg);
+    padding: 20px clamp(16px, 3vw, 32px) 52px;
+}
+
+.g-profile-shell {
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+.g-topbar {
+    margin-bottom: 8px;
+}
+
+.g-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px 7px 10px;
+    border-radius: 999px;
+    color: var(--g-muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.g-back-link:hover {
+    background: var(--g-tonal);
+    color: var(--g-ink);
+}
+
+.g-back-link svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* Centered Google identity header */
+.g-hero {
+    text-align: center;
+    padding: 12px 16px 26px;
+}
+
+.g-avatar-wrap {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 14px;
+}
+
+.g-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: #1a73e8;
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border: 3px solid var(--g-surface);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+.g-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.g-avatar svg {
+    width: 48px;
+    height: 48px;
+}
+
+.g-avatar-cam {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--g-surface);
+    border: 1px solid var(--g-border);
+    color: var(--g-ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.g-avatar-cam:hover {
+    background: var(--g-blue-soft);
+    color: var(--g-blue);
+}
+
+.g-avatar-cam svg {
+    width: 17px;
+    height: 17px;
+}
+
+.g-hero h1 {
+    margin: 0;
+    color: var(--g-ink);
+    font-size: clamp(1.55rem, 2.6vw, 1.9rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+
+.g-hero-email {
+    margin: 5px 0 8px;
+    color: var(--g-muted);
+    font-size: 0.94rem;
+    font-weight: 500;
+}
+
+.g-hero-sub {
+    margin: 0 auto;
+    max-width: 490px;
+    color: var(--g-muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+/* Status banner */
+.g-alert {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.89rem;
+    font-weight: 500;
+}
+
+.g-alert svg {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 auto;
+}
+
+.g-alert.is-success {
+    background: var(--g-green-soft);
+    color: var(--g-green);
+}
+
+.g-alert.is-error {
+    background: var(--g-red-soft);
+    color: var(--g-red);
+}
+
+/* Card stack */
+.g-cards-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.g-card {
+    background: var(--g-surface);
+    border: 1px solid var(--g-border);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.g-card-head {
+    padding: 20px 24px 12px;
+}
+
+.g-card-head h2,
+.g-inline-h2 {
+    margin: 0;
+    color: var(--g-ink);
+    font-size: 1.12rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+.g-card-head p {
+    margin: 4px 0 0;
+    color: var(--g-muted);
+    font-size: 0.84rem;
+    line-height: 1.45;
+}
+
+/* List rows inside cards */
+.g-row {
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    border-bottom: 1px solid var(--g-divider);
+}
+
+.g-row-last {
+    border-bottom: 0;
+}
+
+.g-row-label {
+    min-width: 0;
+    flex: 1 1 220px;
+}
+
+.g-row-label h3 {
+    margin: 0;
+    color: var(--g-ink);
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.g-row-label span {
+    display: block;
+    margin-top: 2px;
+    color: var(--g-muted);
+    font-size: 0.8rem;
+}
+
+.g-row-control {
+    flex: 0 1 380px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.g-inline-form {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.g-readonly-value {
+    color: var(--g-ink);
+    font-size: 0.92rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+/* Google outlined input */
+.g-input {
+    width: 100%;
+    margin: 0;
+    padding: 10px 13px;
+    border: 1px solid var(--g-border);
+    border-radius: 8px;
+    background: var(--g-surface);
+    color: var(--g-ink);
+    font: inherit;
+    font-size: 0.9rem;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.g-input:focus {
+    outline: none;
+    border-color: var(--g-blue);
+    box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.22);
+}
+
+.g-input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Hidden native file input with pill button */
+.g-hidden-file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+}
+
+.g-file-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    padding: 9px 15px;
+    border: 1px solid var(--g-border);
+    border-radius: 999px;
+    background: var(--g-surface);
+    color: var(--g-ink);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.g-file-btn:hover {
+    background: var(--g-tonal);
+}
+
+.g-file-btn svg {
+    width: 16px;
+    height: 16px;
+    color: var(--g-blue);
+}
+
+.g-file-btn.is-disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* Google pill buttons */
+.g-btn-primary {
+    margin: 0;
+    padding: 9px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--g-blue);
+    color: #ffffff;
+    font-size: 0.86rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.14s ease, box-shadow 0.14s ease;
+}
+
+:root[data-theme="dark"] .g-btn-primary {
+    color: #0f172a;
+}
+
+.g-btn-primary:hover:not(:disabled) {
+    background: var(--g-blue-hover);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.g-btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Password section */
+.g-password-body {
+    padding: 6px 24px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.g-field-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.g-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.g-field label {
+    margin: 0;
+    color: var(--g-ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.g-password-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.g-password-input-wrap .g-input {
+    padding-right: 44px;
+}
+
+.g-password-input-wrap input[type="password"]::-ms-reveal,
+.g-password-input-wrap input[type="password"]::-ms-clear {
+    display: none;
+}
+
+.g-password-toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--g-muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+
+.g-password-toggle:hover:not(:disabled) {
+    background: var(--g-tonal);
+    color: var(--g-blue);
+}
+
+.g-password-toggle:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.g-password-toggle svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.g-password-toggle[aria-pressed="true"] .password-icon-slash {
+    display: none;
+}
+
+.g-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2px;
+}
+
+/* Google segmented theme toggle */
+.g-segmented {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--g-tonal);
+    border: 1px solid var(--g-border);
+    gap: 4px;
+}
+
+.g-seg-btn {
+    margin: 0;
+    padding: 8px 15px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--g-muted);
+    font-size: 0.83rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.g-seg-btn svg {
+    width: 15px;
+    height: 15px;
+}
+
+.g-seg-btn:hover {
+    color: var(--g-ink);
+}
+
+.g-seg-btn.is-active {
+    background: var(--g-surface);
+    color: var(--g-blue);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+
+/* Log out button */
+.g-btn-logout {
+    margin: 0;
+    padding: 9px 18px;
+    border: 1px solid var(--g-border);
+    border-radius: 999px;
+    background: var(--g-surface);
+    color: var(--g-red);
+    font-size: 0.86rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.g-btn-logout:hover {
+    background: var(--g-red-soft);
+    border-color: var(--g-red);
+}
+
+.g-btn-logout svg {
+    width: 16px;
+    height: 16px;
+}
+
+@media (max-width: 680px) {
+    .g-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 16px 18px;
+    }
+
+    .g-row-control,
+    .g-inline-form {
+        width: 100%;
+        flex: 1 1 auto;
+        justify-content: flex-start;
+    }
+
+    .g-card-head {
+        padding: 18px 18px 10px;
+    }
+
+    .g-password-body {
+        padding: 6px 18px 18px;
+    }
+
+    .g-field-pair {
+        grid-template-columns: 1fr;
+    }
+
+    .g-segmented {
+        width: 100%;
+    }
+
+    .g-seg-btn {
+        flex: 1;
+        justify-content: center;
+    }
+}

@@ -1,0 +1,199 @@
+{% extends "admin/base.html" %}
+{% block title %}Pending registrations{% endblock %}
+{% block page_heading %}Pending registrations{% endblock %}
+{% block content %}
+{% set student_registrations = registrations|selectattr("person_type", "equalto", "student")|list %}
+{% set teacher_registrations = registrations|selectattr("person_type", "equalto", "teacher")|list %}
+<section class="content-card">
+    <div class="section-heading">
+        <div><p class="topbar-eyebrow">Approval queue</p><h2>Review registrations</h2></div>
+        <span class="count-badge">{{ registrations|length }} pending</span>
+    </div>
+    
+
+    <div class="pending-tabs" role="tablist" aria-label="Pending registration types">
+        <button class="pending-tab" id="student-pending-tab" type="button" role="tab"
+                aria-controls="student-pending-panel"
+                aria-selected="{{ 'true' if active_pending_tab == 'student' else 'false' }}"
+                tabindex="{{ '0' if active_pending_tab == 'student' else '-1' }}">
+            Students <span class="pending-tab-count">{{ student_registrations|length }}</span>
+        </button>
+        <button class="pending-tab" id="teacher-pending-tab" type="button" role="tab"
+                aria-controls="teacher-pending-panel"
+                aria-selected="{{ 'true' if active_pending_tab == 'teacher' else 'false' }}"
+                tabindex="{{ '0' if active_pending_tab == 'teacher' else '-1' }}">
+            Teachers <span class="pending-tab-count">{{ teacher_registrations|length }}</span>
+        </button>
+    </div>
+
+    <section class="pending-type-section pending-tab-panel"
+             id="student-pending-panel" role="tabpanel"
+             aria-labelledby="student-pending-tab"
+             {% if active_pending_tab != 'student' %}hidden{% endif %}>
+        <div class="pending-section-heading">
+            <h3>Student registrations</h3>
+            <span class="count-badge">{{ student_registrations|length }} pending</span>
+        </div>
+        <div class="pending-search">
+            <label class="sr-only" for="student-pending-search">Search student registrations</label>
+            <input id="student-pending-search" type="search"
+                   data-pending-search="student-pending-panel"
+                   placeholder="Search students by name, email, phone, or major">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-4-4"></path>
+            </svg>
+        </div>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr>
+                    <th>Name</th><th>Date of birth</th><th>Email</th><th>Phone</th><th>Major</th>
+                    <th>Student year</th><th>Status</th><th>Submitted by</th><th>Submitted</th><th>Decision</th>
+                </tr></thead>
+                <tbody>
+                {% for row in student_registrations %}
+                    <tr class="pending-record">
+                        <td class="strong-cell">{{ row.name }}</td>
+                        <td>{{ row.date_of_birth or "—" }}</td>
+                        <td>{{ row.email or "—" }}</td>
+                        <td>{{ row.phone or "—" }}</td>
+                        <td>{{ row.major }}</td>
+                        <td>{{ row.student_year or "—" }}</td>
+                        <td>{{ row.status }}</td>
+                        <td>{{ row.submitted_by }}</td>
+                        <td>{{ row.created_at }}</td>
+                        <td>
+                            <div class="decision-actions">
+                                <form method="POST" action="{{ url_for('admin_approve_registration', pending_id=row.pending_id, tab='student') }}">
+                                    <button class="approve-button" type="submit">Accept</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin_reject_registration', pending_id=row.pending_id, tab='student') }}">
+                                    <button class="reject-button" type="submit">Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td class="empty-state" colspan="10">There are no student registrations waiting for review.</td></tr>
+                {% endfor %}
+                    <tr class="empty-state pending-no-results" hidden>
+                        <td colspan="10">No matching student registrations.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="pending-type-section pending-tab-panel"
+             id="teacher-pending-panel" role="tabpanel"
+             aria-labelledby="teacher-pending-tab"
+             {% if active_pending_tab != 'teacher' %}hidden{% endif %}>
+        <div class="pending-section-heading">
+            <h3>Teacher registrations</h3>
+            <span class="count-badge">{{ teacher_registrations|length }} pending</span>
+        </div>
+        <div class="pending-search">
+            <label class="sr-only" for="teacher-pending-search">Search teacher registrations</label>
+            <input id="teacher-pending-search" type="search"
+                   data-pending-search="teacher-pending-panel"
+                   placeholder="Search teachers by name, email, phone, or major">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-4-4"></path>
+            </svg>
+        </div>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr>
+                    <th>Name</th><th>Date of birth</th><th>Email</th><th>Phone</th><th>Major</th>
+                    <th>Work year</th><th>Teaching year</th><th>Status</th><th>Submitted by</th>
+                    <th>Submitted</th><th>Decision</th>
+                </tr></thead>
+                <tbody>
+                {% for row in teacher_registrations %}
+                    <tr class="pending-record">
+                        <td class="strong-cell">{{ row.name }}</td>
+                        <td>{{ row.date_of_birth or "—" }}</td>
+                        <td>{{ row.email or "—" }}</td>
+                        <td>{{ row.phone or "—" }}</td>
+                        <td>{{ row.major }}</td>
+                        <td>{{ row.work_year or "—" }}</td>
+                        <td>{{ row.teach_year or "—" }}</td>
+                        <td>{{ row.status }}</td>
+                        <td>{{ row.submitted_by }}</td>
+                        <td>{{ row.created_at }}</td>
+                        <td>
+                            <div class="decision-actions">
+                                <form method="POST" action="{{ url_for('admin_approve_registration', pending_id=row.pending_id, tab='teacher') }}">
+                                    <button class="approve-button" type="submit">Accept</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin_reject_registration', pending_id=row.pending_id, tab='teacher') }}">
+                                    <button class="reject-button" type="submit">Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td class="empty-state" colspan="11">There are no teacher registrations waiting for review.</td></tr>
+                {% endfor %}
+                    <tr class="empty-state pending-no-results" hidden>
+                        <td colspan="11">No matching teacher registrations.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+<script>
+    const pendingTabs = Array.from(document.querySelectorAll(".pending-tab"));
+
+    function activatePendingTab(tab) {
+        pendingTabs.forEach((item) => {
+            const isActive = item === tab;
+            item.setAttribute("aria-selected", String(isActive));
+            item.tabIndex = isActive ? 0 : -1;
+            document.getElementById(item.getAttribute("aria-controls")).hidden = !isActive;
+        });
+    }
+
+    pendingTabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => activatePendingTab(tab));
+        tab.addEventListener("keydown", (event) => {
+            let nextIndex;
+            if (event.key === "ArrowRight") {
+                nextIndex = (index + 1) % pendingTabs.length;
+            } else if (event.key === "ArrowLeft") {
+                nextIndex = (index - 1 + pendingTabs.length) % pendingTabs.length;
+            } else if (event.key === "Home") {
+                nextIndex = 0;
+            } else if (event.key === "End") {
+                nextIndex = pendingTabs.length - 1;
+            } else {
+                return;
+            }
+            event.preventDefault();
+            pendingTabs[nextIndex].focus();
+            activatePendingTab(pendingTabs[nextIndex]);
+        });
+    });
+
+    document.querySelectorAll("[data-pending-search]").forEach((input) => {
+        const panel = document.getElementById(input.dataset.pendingSearch);
+        const rows = Array.from(panel.querySelectorAll(".pending-record"));
+        const noResults = panel.querySelector(".pending-no-results");
+
+        input.addEventListener("input", () => {
+            const query = input.value.trim().toLocaleLowerCase();
+            let visibleCount = 0;
+            rows.forEach((row) => {
+                const matches = row.textContent.toLocaleLowerCase().includes(query);
+                row.hidden = !matches;
+                if (matches) visibleCount += 1;
+            });
+            noResults.hidden = visibleCount > 0 || rows.length === 0;
+        });
+    });
+</script>
+{% endblock %}

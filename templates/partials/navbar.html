@@ -1,7 +1,18 @@
+<script>
+(function () {
+    try {
+        var savedTheme = localStorage.getItem("portal_theme");
+        if (savedTheme === "dark" || savedTheme === "light") {
+            document.documentElement.setAttribute("data-theme", savedTheme);
+        }
+    } catch (e) {}
+})();
+</script>
 <nav class="site-nav" aria-label="Main Navigation">
     <div class="nav-inner">
         <a class="nav-brand" href="{{ url_for('index') }}" aria-label="{{ university_info.name }} Home">
             <img class="nav-logo" src="{{ url_for('static', filename=university_info.logo_image) }}" alt="{{ university_info.name }} logo">
+            <span class="nav-brand-name">{{ university_info.name }}, Taunggyi</span>
         </a>
 
         <div class="nav-right">
@@ -11,25 +22,38 @@
                 <div class="nav-dropdown">
                     <a class="nav-link {{ 'active' if active_page == 'register' else '' }}" href="{{ url_for('register', type='student') }}">Register &#9662;</a>
                     <div class="nav-dropdown-menu">
-                        <a class="nav-dropdown-item" href="{{ url_for('register', type='student') }}">Student Register</a>
-                        <a class="nav-dropdown-item" href="{{ url_for('register', type='teacher') }}">Teacher Register</a>
+                        <a class="nav-dropdown-item {{ 'active' if active_page == 'register' and reg_type == 'student' else '' }}" href="{{ url_for('register', type='student') }}">Student Register</a>
+                        <a class="nav-dropdown-item {{ 'active' if active_page == 'register' and reg_type == 'teacher' else '' }}" href="{{ url_for('register', type='teacher') }}">Teacher Register</a>
                     </div>
                 </div>
 
                 <div class="nav-dropdown">
                     <a class="nav-link {{ 'active' if active_page in ('students', 'teachers') else '' }}" href="{{ url_for('students') }}">View Info &#9662;</a>
                     <div class="nav-dropdown-menu">
-                        <a class="nav-dropdown-item" href="{{ url_for('students') }}">Student Info</a>
-                        <a class="nav-dropdown-item" href="{{ url_for('teachers') }}">Teacher Info</a>
+                        <a class="nav-dropdown-item {{ 'active' if active_page == 'students' else '' }}" href="{{ url_for('students') }}">Student Info</a>
+                        <a class="nav-dropdown-item {{ 'active' if active_page == 'teachers' else '' }}" href="{{ url_for('teachers') }}">Teacher Info</a>
                     </div>
                 </div>
+
+                <a class="nav-link {{ 'active' if active_page == 'schedule' else '' }}" href="{{ url_for('user_schedule') }}">Schedule</a>
             </div>
 
             <div class="nav-user">
-                <span class="nav-username">{{ session.get('username') }}</span>
-                <form method="POST" action="{{ url_for('logout') }}">
-                    <button class="nav-logout-btn" type="submit">Logout</button>
-                </form>
+                <a class="nav-profile-link {{ 'active' if active_page == 'profile' else '' }}"
+                   href="{{ url_for('profile') }}"
+                   aria-label="Open profile for {{ session.get('username') }}">
+                    <span class="nav-profile-avatar">
+                        {% if current_user_photo %}
+                            <img src="{{ url_for('static', filename=current_user_photo) }}" alt="{{ session.get('username') }} profile photo">
+                        {% else %}
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="8" r="4"></circle>
+                                <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
+                            </svg>
+                        {% endif %}
+                    </span>
+                    <span class="nav-profile-name">{{ session.get('username') }}</span>
+                </a>
             </div>
         </div>
     </div>

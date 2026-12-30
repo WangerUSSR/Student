@@ -30,7 +30,7 @@
                 <h1>{{ university_info.name }}</h1>
                 <p class="hero-tagline">{{ university_info.tagline }}</p>
                 <div class="hero-actions">
-                    <a class="hero-btn primary" href="{{ url_for('register') }}">Register Now</a>
+                    <a class="hero-btn primary" href="{{ url_for('register', type='student') }}">Register Now</a>
                     <a class="hero-btn secondary" href="{{ url_for('students') }}">View Student Info</a>
                     <a class="hero-btn secondary" href="{{ url_for('teachers') }}">View Teacher Info</a>
                 </div>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Timetable - {{ university_info.name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='layout.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='schedule.css') }}">
+</head>
+<body>
+{% include "partials/navbar.html" %}
+<main class="page-main">
+<div class="container schedule-page-container">
+    <div class="top-bar">
+        <a class="back-home-link" href="{{ url_for('index') }}">&larr; Back to Home</a>
+        <div class="records-top-actions">
+            <span class="record-count">{{ schedules|length }} {{ 'class' if schedules|length == 1 else 'classes' }}</span>
+        </div>
+    </div>
+
+    <div class="schedule-hero-header">
+        <div>
+            <p class="eyebrow">1-Year Academic Timetable</p>
+            <h2>Class Timetable{% if academic_year %} &mdash; {{ academic_year }}{% endif %}</h2>
+            <p class="schedule-subtitle">
+                {% if start_iso and end_iso %}
+                    Effective dates: <strong>{{ start_iso }}</strong> to <strong>{{ end_iso }}</strong>
+                    &middot;
+                {% endif %}
+                All 5 years shown below (Monday&ndash;Friday, 4 parts per day).
+            </p>
+        </div>
+        {% if academic_year or (start_iso and end_iso) %}
+            <div class="effective-date-pill">
+                <span>Academic Year</span>
+                <strong>{{ academic_year or 'Active' }}</strong>
+                {% if start_iso and end_iso %}
+                    <small>{{ start_iso }} &rarr; {{ end_iso }}</small>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="all-years-timetables">
+        {% for group in year_timetables %}
+            <section class="year-tt-section" aria-label="{{ group.year_level }} timetable">
+                <div class="year-tt-heading">
+                    <h3>{{ group.year_level }}</h3>
+                    <span>{{ group.count }} {{ 'class' if group.count == 1 else 'classes' }}</span>
+                </div>
+                <div class="timetable-scroll-wrap">
+                    <table class="user-timetable-grid" aria-label="{{ group.year_level }} weekly timetable">
+                        <thead>
+                            <tr>
+                                <th class="tt-day-col">Day</th>
+                                {% for part in time_parts %}
+                                    <th class="tt-part-col tt-th-{{ part.part }}">
+                                        <strong>{{ part.label }}</strong>
+                                        <small>{{ part.time }}</small>
+                                    </th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in group.timetable_rows %}
+                                <tr>
+                                    <th class="tt-day-cell" scope="row">{{ row.day }}</th>
+                                    {% for slot in row.parts %}
+                                        <td class="tt-slot-cell">
+                                            {% for item in slot.entries %}
+                                                <div class="tt-user-card tt-accent-{{ slot.part }}">
+                                                    <div class="tt-user-top">
+                                                        <span class="tt-user-subject">{{ item.subject }}</span>
+                                                        <span class="tt-compact-badge">{{ item.major }}</span>
+                                                    </div>
+                                                    <div class="tt-user-teacher">
+                                                        {{ item.teacher_name }}{% if item.room %} &middot; <span class="tt-room-inline">{{ item.room }}</span>{% endif %}
+                                                    </div>
+                                                    {% if item.notes %}
+                                                        <div class="tt-user-meta tt-user-notes">{{ item.notes }}</div>
+                                                    {% endif %}
+                                                </div>
+                                            {% else %}
+                                                <span class="tt-empty-dash">&mdash;</span>
+                                            {% endfor %}
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        {% endfor %}
+    </div>
+</div>
+</main>
+{% include "partials/footer.html" %}
+</body>
+</html>

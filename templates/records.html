@@ -10,10 +10,18 @@
 <body>
 {% include "partials/navbar.html" %}
 <main class="page-main">
-<div class="container">
+<div class="container records-container">
 <div class="top-bar">
 <a class="back-home-link" href="{{ url_for('index') }}">&larr; Back to Home</a>
+<div class="records-top-actions">
+<span class="record-count">{{ records|length }} {{ 'record' if records|length == 1 else 'records' }}</span>
+{% if record_type == 'student' %}
+<a class="download-link" href="{{ url_for('export_students', q=search_query) if search_query else url_for('export_students') }}">Download Excel</a>
+{% else %}
+<a class="download-link" href="{{ url_for('export_teachers', q=search_query) if search_query else url_for('export_teachers') }}">Download Excel</a>
+{% endif %}
 <a class="secondary-link" href="{{ url_for('teachers') if record_type == 'student' else url_for('students') }}">{{ 'Switch to Teacher Info' if record_type == 'student' else 'Switch to Student Info' }}</a>
+</div>
 </div>
 
 <div class="records-header">
@@ -21,7 +29,6 @@
 <p class="eyebrow">Directory</p>
 <h2>{{ title }}</h2>
 </div>
-<span class="record-count">{{ records|length }} {{ 'record' if records|length == 1 else 'records' }}</span>
 </div>
 
 {% with messages = get_flashed_messages() %}
@@ -39,19 +46,13 @@
 {% if search_query %}
 <p class="search-status">Showing results for: <strong>{{ search_query }}</strong></p>
 {% endif %}
-{% if updated_id %}
-<p class="search-status">
-<a href="{{ url_for('students') if record_type == 'student' else url_for('teachers') }}">View all {{ 'students' if record_type == 'student' else 'teachers' }}</a>
-</p>
-{% endif %}
-
 <div class="table-wrap">
 <table>
 <thead><tr>
 {% if record_type == "student" %}
-<th>Student ID</th><th>Name</th><th>Date of Birth</th><th>Email</th><th>Phone</th><th>Major</th><th>Year</th><th>Status</th><th>Actions</th>
+<th>Student ID</th><th>Name</th><th>Date of Birth</th><th>Email</th><th>Phone</th><th>Major</th><th>Year</th><th>Status</th>
 {% else %}
-<th>Teacher ID</th><th>Name</th><th>Date of Birth</th><th>Email</th><th>Phone</th><th>Major</th><th>Work Year</th><th>Teach Year</th><th>Status</th><th>Actions</th>
+<th>Teacher ID</th><th>Name</th><th>Date of Birth</th><th>Email</th><th>Phone</th><th>Major</th><th>Work Year</th><th>Teach Year</th><th>Status</th>
 {% endif %}
 </tr></thead>
 <tbody>
@@ -75,23 +76,12 @@
 <td class="nowrap">{{ row.work_year or "—" }}</td>
 <td class="nowrap">{{ row.teach_year or "—" }}</td>
 {% else %}
-<td class="nowrap">{{ row.year or "—" }}</td>
+<td class="nowrap">{{ student_year_labels.get(row.year|int, row.year or "—") }}</td>
 {% endif %}
 <td class="nowrap"><span class="status-pill status-{{ status_key }}">{{ row.status }}</span></td>
-<td class="actions nowrap">
-{% if record_type == "student" %}
-<a class="update" href="{{ url_for('register', edit_type='student', edit_id=row.student_id) }}">Update</a>
-<form method="POST" action="{{ url_for('delete_student', stuno=row.student_id) }}">
-{% else %}
-<a class="update" href="{{ url_for('register', edit_type='teacher', edit_id=row.teacher_id) }}">Update</a>
-<form method="POST" action="{{ url_for('delete_teacher', teacher_id=row.teacher_id) }}">
-{% endif %}
-<button class="delete" type="submit">Delete</button>
-</form>
-</td>
 </tr>
 {% else %}
-<tr><td class="empty-cell" colspan="{{ 9 if record_type == 'student' else 10 }}">{{ ('No ' ~ record_type ~ 's found matching "' ~ search_query ~ '".') if search_query else 'No records found.' }}</td></tr>
+<tr><td class="empty-cell" colspan="{{ 8 if record_type == 'student' else 9 }}">{{ ('No ' ~ record_type ~ 's found matching "' ~ search_query ~ '".') if search_query else 'No records found.' }}</td></tr>
 {% endfor %}
 </tbody>
 </table>

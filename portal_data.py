@@ -2,7 +2,7 @@ UNIVERSITY_INFO = {
     "name": "University of Computer Studies",
     "tagline": "Advancing Computing, Engineering, and Innovation",
     "logo_image": "images/school-logo.jpg",
-    "hero_image": "images/university.jpg",
+    "hero_image": "images/uni.jpeg",
     "about_title": "About the University",
     "about_paragraphs": [
         (
@@ -17,8 +17,8 @@ UNIVERSITY_INFO = {
         ),
     ],
     "location": "Main University Campus, Academic Avenue, Taunggyi",
-    "unimail": "info@university.edu.mm",
-    "contact": "+95 81 212 3456",
+    "unimail": "UCS(Tgi)@university.edu.mm",
+    "contact": "+95 669110113",
 }
 
 MAJORS_INFO = [

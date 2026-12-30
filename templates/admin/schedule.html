@@ -1,0 +1,405 @@
+{% extends "admin/base.html" %}
+{% block title %}Schedule{% endblock %}
+{% block page_heading %}Timetable Management{% endblock %}
+{% block content %}
+<section class="content-card schedule-toolbar-card">
+    <div class="section-heading schedule-heading-row">
+        <div>
+            <p class="topbar-eyebrow">Step 0 &middot; Academic Year Calendar</p>
+            <h2>{% if academic_year %}Date Setup &mdash; {{ academic_year }}{% else %}Date Setup &mdash; Not set{% endif %}</h2>
+            <p class="section-description">
+                Set, update, or delete the 1-year timetable date range below. Saving updates the active calendar period used across all 5 years.
+            </p>
+        </div>
+        <div class="date-summary-badges">
+            <span class="count-badge" id="setup-duration-badge">1 Year</span>
+            <span class="count-badge">{{ schedules|length }} {{ 'class' if schedules|length == 1 else 'classes' }}</span>
+        </div>
+    </div>
+
+    <form class="date-setup-panel" method="POST" action="{{ url_for('admin_save_schedule_dates') }}">
+        <div class="date-setup-grid">
+            <label class="form-field-clear">
+                <span class="field-title">Academic Year Label</span>
+                <input type="text" name="academic_year" id="setup-academic-year" maxlength="30"
+                       placeholder="e.g., 2026-2027" value="{{ academic_year }}" required>
+                <small class="field-hint">Example: 2026-2027</small>
+            </label>
+            <label class="form-field-clear">
+                <span class="field-title">Start Date</span>
+                <input type="date" name="start_date" id="setup-start-date" value="{{ start_iso }}" required>
+                <small class="field-hint">First day of the academic year</small>
+            </label>
+            <label class="form-field-clear">
+                <span class="field-title">End Date</span>
+                <input type="date" name="end_date" id="setup-end-date" value="{{ end_iso }}" required>
+                <small class="field-hint">Auto-filled as 1 year from start date</small>
+            </label>
+        </div>
+        <div class="date-setup-footer">
+            <label class="date-apply-check">
+                <input type="checkbox" name="apply_to_existing" value="1" checked>
+                <span>Update all existing timetable entries to match these dates</span>
+            </label>
+            <div class="date-setup-buttons">
+                <button class="secondary-action" type="button" id="setup-one-year-btn">Set +1 Year</button>
+                <button class="primary-action" type="submit">Update Dates</button>
+                {% if academic_year or start_iso or end_iso %}
+                    <button class="danger-action" type="submit"
+                            formaction="{{ url_for('admin_delete_schedule_dates') }}"
+                            formnovalidate
+                            onclick="return confirm('Delete the saved academic year calendar dates? Your class slots will stay saved.');">
+                        Delete Calendar
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+</section>
+
+<section class="content-card schedule-form-card {{ 'is-editing' if edit_entry else '' }}" id="schedule-form">
+    <div class="section-heading">
+        <div>
+            <p class="topbar-eyebrow">{{ 'Editing Existing Entry' if edit_entry else 'Create New Entry' }}</p>
+            <h2>{{ 'Update Timetable Slot' if edit_entry else 'Assign Teacher & Time Table Slot' }}</h2>
+        </div>
+        {% if edit_entry %}
+            <a class="month-nav-btn" href="{{ url_for('admin_schedule') }}">Cancel Edit</a>
+        {% endif %}
+    </div>
+
+    {% if edit_entry %}
+        <div class="editing-banner">
+            Editing: <strong>{{ edit_entry.subject }}</strong> &middot; {{ edit_entry.major }} ({{ edit_entry.year_level }}) &mdash; {{ edit_entry.day_of_week }}, Part {{ edit_entry.part_number }}
+        </div>
+    {% endif %}
+
+    {% if not teachers %}
+        <div class="admin-alert error schedule-inline-alert">
+            No teachers exist yet. Approve or add a teacher before creating a timetable.
+        </div>
+    {% endif %}
+
+    <form class="tt-structured-form" method="POST" action="{{ url_for('admin_save_schedule') }}" id="tt-entry-form">
+        {% if edit_entry %}
+            <input type="hidden" name="schedule_id" value="{{ edit_entry.schedule_id }}">
+        {% endif %}
+
+        <!-- Group 1: Class & Time Slot -->
+        <fieldset class="tt-form-step">
+            <legend>
+                <span class="step-num">1</span>
+                <span>Class &amp; Time Slot</span>
+            </legend>
+            <div class="form-row-four">
+                <label class="form-field-clear">
+                    <span class="field-title">Day of Week <span class="req-star">*</span></span>
+                    <select name="day_of_week" id="slot-day" required>
+                        {% for day in days_of_week %}
+                            <option value="{{ day }}" {{ 'selected' if form_day == day else '' }}>{{ day }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label class="form-field-clear">
+                    <span class="field-title">Time Part (4/day) <span class="req-star">*</span></span>
+                    <select name="part_number" id="slot-part" required>
+                        {% for part in time_parts %}
+                            <option value="{{ part.part }}" data-time="{{ part.time }}" {{ 'selected' if form_part == part.part else '' }}>
+                                {{ part.label }} &middot; {{ part.time }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label class="form-field-clear">
+                    <span class="field-title">Major <span class="req-star">*</span></span>
+                    <select name="major" id="slot-major" required>
+                        {% set selected_form_major = edit_entry.major if edit_entry else majors[0] %}
+                        {% for code in majors %}
+                            <option value="{{ code }}" {{ 'selected' if selected_form_major == code else '' }}>{{ code }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label class="form-field-clear">
+                    <span class="field-title">Year Level <span class="req-star">*</span></span>
+                    <select name="year_level" id="slot-year" required>
+                        {% for yr in teach_years %}
+                            <option value="{{ yr }}" {{ 'selected' if form_year == yr else '' }}>{{ yr }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+            </div>
+        </fieldset>
+
+        <!-- Group 2: Teacher & Subject -->
+        <fieldset class="tt-form-step">
+            <legend>
+                <span class="step-num">2</span>
+                <span>Teacher &amp; Subject Details</span>
+            </legend>
+            <div class="form-row-teacher">
+                <label class="form-field-clear">
+                    <span class="field-title">Existing Teacher <span class="req-star">*</span></span>
+                    <select name="teacher_id" id="slot-teacher" required {{ 'disabled' if not teachers else '' }}>
+                        <option value="">Select a teacher...</option>
+                        {% for teacher in teachers %}
+                            <option value="{{ teacher.teacher_id }}" data-name="{{ teacher.teacher_name }}"
+                                    {{ 'selected' if edit_entry and edit_entry.teacher_id == teacher.teacher_id else '' }}>
+                                {{ teacher.teacher_name }} &mdash; {{ teacher.teacher_id }} ({{ teacher.major or 'N/A' }}){% if teacher.status == 'Stopped' %} [Stopped]{% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label class="form-field-clear">
+                    <span class="field-title">Subject Name <span class="req-star">*</span></span>
+                    <input type="text" name="subject" id="slot-subject" maxlength="120" required
+                           placeholder="e.g., Programming, Database Systems"
+                           value="{{ edit_entry.subject if edit_entry else '' }}">
+                </label>
+
+                <label class="form-field-clear">
+                    <span class="field-title">Room / Lab</span>
+                    <input type="text" name="room" id="slot-room" maxlength="50"
+                           placeholder="e.g., F-1 or Lab 204"
+                           value="{{ edit_entry.room or '' if edit_entry else '' }}">
+                </label>
+
+                <label class="form-field-clear">
+                    <span class="field-title">Notes <small class="optional-tag">(Optional)</small></span>
+                    <input type="text" name="notes" id="slot-notes" maxlength="255"
+                           placeholder="Extra instruction"
+                           value="{{ edit_entry.notes or '' if edit_entry else '' }}">
+                </label>
+            </div>
+        </fieldset>
+
+        <!-- Group 3: Date Range (1 Year) -->
+        <fieldset class="tt-form-step">
+            <legend>
+                <span class="step-num">3</span>
+                <span>Effective Date Range (1 Year)</span>
+            </legend>
+            <div class="date-setup-grid">
+                <label class="form-field-clear">
+                    <span class="field-title">Academic Year <span class="req-star">*</span></span>
+                    <input type="text" name="academic_year" id="slot-academic-year" maxlength="30"
+                           required placeholder="2026-2027" value="{{ form_academic_year }}">
+                </label>
+                <label class="form-field-clear">
+                    <span class="field-title">Start Date <span class="req-star">*</span></span>
+                    <input type="date" name="start_date" id="slot-start-date" required value="{{ form_start }}">
+                </label>
+                <label class="form-field-clear">
+                    <span class="field-title">End Date <span class="req-star">*</span></span>
+                    <input type="date" name="end_date" id="slot-end-date" required value="{{ form_end }}">
+                </label>
+            </div>
+            <div class="slot-date-helper">
+                <span id="slot-duration-text" class="duration-text"></span>
+                <button class="secondary-action small-btn" type="button" id="slot-one-year-btn">Set +1 Year</button>
+            </div>
+        </fieldset>
+
+        <!-- Live Preview Strip -->
+        <div class="tt-live-preview" id="tt-live-preview" aria-live="polite">
+            <span class="preview-label">Preview</span>
+            <span id="preview-summary"></span>
+        </div>
+
+        <div class="schedule-form-actions">
+            <button class="primary-action" type="submit" {{ 'disabled' if not teachers else '' }}>
+                {{ 'Update Timetable Slot' if edit_entry else 'Save Timetable Slot' }}
+            </button>
+            {% if edit_entry %}
+                <a class="month-nav-btn" href="{{ url_for('admin_schedule') }}">Cancel</a>
+            {% endif %}
+        </div>
+    </form>
+</section>
+
+<section class="content-card timetable-grid-card">
+    <div class="section-heading schedule-heading-row">
+        <div>
+            <p class="topbar-eyebrow">All 5 Years Timetable</p>
+            <h2>{{ academic_year }} Timetable ({{ start_iso }} &ndash; {{ end_iso }})</h2>
+        </div>
+        <span class="count-badge">{{ schedules|length }} total {{ 'class' if schedules|length == 1 else 'classes' }}</span>
+    </div>
+
+    <div class="admin-all-years">
+        {% for group in year_timetables %}
+            <div class="admin-year-block">
+                <div class="admin-year-heading">
+                    <h3>{{ group.year_level }}</h3>
+                    <span>{{ group.count }} {{ 'class' if group.count == 1 else 'classes' }}</span>
+                </div>
+                <div class="admin-table-wrap timetable-wrap">
+                    <table class="timetable-grid-table">
+                        <thead>
+                            <tr>
+                                <th class="timetable-day-col">Day</th>
+                                {% for part in time_parts %}
+                                    <th class="timetable-part-col part-th-{{ part.part }}">
+                                        <strong>{{ part.label }}</strong>
+                                        <span>{{ part.time }}</span>
+                                    </th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in group.timetable_rows %}
+                                <tr>
+                                    <th class="timetable-day-cell" scope="row">{{ row.day }}</th>
+                                    {% for slot in row.parts %}
+                                        <td class="timetable-slot-cell">
+                                            <div class="timetable-cell-inner">
+                                                {% for item in slot.entries %}
+                                                    <div class="tt-card tt-part-{{ slot.part }}">
+                                                        <div class="tt-card-top">
+                                                            <span class="tt-card-subject">{{ item.subject }}</span>
+                                                            <span class="tt-compact-badge">{{ item.major }}</span>
+                                                        </div>
+                                                        <div class="tt-card-teacher">{{ item.teacher_name }}{% if item.room %} &middot; {{ item.room }}{% endif %}</div>
+                                                        {% if item.notes %}<div class="tt-card-meta tt-card-notes">{{ item.notes }}</div>{% endif %}
+                                                        <div class="tt-card-actions">
+                                                            <a class="record-edit" href="{{ url_for('admin_schedule', edit=item.schedule_id) }}#schedule-form">Edit</a>
+                                                            <form method="POST" action="{{ url_for('admin_delete_schedule', schedule_id=item.schedule_id) }}" onsubmit="return confirm('Delete this timetable slot?');">
+                                                                <button class="record-delete" type="submit">Delete</button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                {% endfor %}
+                                                <a class="tt-add-btn" href="{{ url_for('admin_schedule', day=row.day, part=slot.part, year_level=group.year_level) }}#schedule-form">+ Add</a>
+                                            </div>
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<script>
+(function () {
+    function parseIso(str) {
+        if (!str) return null;
+        var p = str.split("-").map(Number);
+        if (p.length !== 3 || p.some(isNaN)) return null;
+        return new Date(p[0], p[1] - 1, p[2]);
+    }
+
+    function formatIso(d) {
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+    }
+
+    function calcDays(startStr, endStr) {
+        var s = parseIso(startStr);
+        var e = parseIso(endStr);
+        if (!s || !e) return null;
+        var diff = Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+        return diff;
+    }
+
+    function setOneYear(startInput, endInput, yearInput) {
+        var s = parseIso(startInput.value);
+        if (!s) return;
+        var endDate = new Date(s.getFullYear() + 1, s.getMonth(), s.getDate() - 1);
+        endInput.value = formatIso(endDate);
+        if (yearInput) {
+            yearInput.value = s.getFullYear() === endDate.getFullYear()
+                ? String(s.getFullYear())
+                : (s.getFullYear() + "-" + endDate.getFullYear());
+        }
+    }
+
+    function updateDurationLabel(startId, endId, targetId) {
+        var s = document.getElementById(startId);
+        var e = document.getElementById(endId);
+        var t = document.getElementById(targetId);
+        if (!s || !e || !t) return;
+        var days = calcDays(s.value, e.value);
+        if (days === null) {
+            t.textContent = "Choose valid dates";
+        } else if (days <= 0) {
+            t.textContent = "End date must be after start date";
+        } else if (days >= 360 && days <= 370) {
+            t.textContent = days + " days (1 Year)";
+        } else {
+            t.textContent = days + " days";
+        }
+    }
+
+    function bindDateGroup(startId, endId, yearId, btnId, durationId, onUpdate) {
+        var startInput = document.getElementById(startId);
+        var endInput = document.getElementById(endId);
+        var yearInput = document.getElementById(yearId);
+        var btn = document.getElementById(btnId);
+        if (!startInput || !endInput) return;
+
+        startInput.addEventListener("change", function () {
+            setOneYear(startInput, endInput, yearInput);
+            updateDurationLabel(startId, endId, durationId);
+            if (onUpdate) onUpdate();
+        });
+        endInput.addEventListener("change", function () {
+            updateDurationLabel(startId, endId, durationId);
+            if (onUpdate) onUpdate();
+        });
+        if (btn) {
+            btn.addEventListener("click", function () {
+                setOneYear(startInput, endInput, yearInput);
+                updateDurationLabel(startId, endId, durationId);
+                if (onUpdate) onUpdate();
+            });
+        }
+        updateDurationLabel(startId, endId, durationId);
+    }
+
+    var preview = document.getElementById("preview-summary");
+    function updatePreview() {
+        if (!preview) return;
+        var major = (document.getElementById("slot-major") || {}).value || "";
+        var year = (document.getElementById("slot-year") || {}).value || "";
+        var day = (document.getElementById("slot-day") || {}).value || "";
+        var partSel = document.getElementById("slot-part");
+        var partText = partSel && partSel.selectedOptions[0] ? partSel.selectedOptions[0].textContent.trim() : "";
+        var teacherSel = document.getElementById("slot-teacher");
+        var teacherOpt = teacherSel && teacherSel.selectedOptions[0];
+        var teacherName = teacherOpt && teacherOpt.getAttribute("data-name") ? teacherOpt.getAttribute("data-name") : "No teacher selected";
+        var subject = ((document.getElementById("slot-subject") || {}).value || "").trim() || "No subject yet";
+        var room = ((document.getElementById("slot-room") || {}).value || "").trim();
+        var sDate = (document.getElementById("slot-start-date") || {}).value || "";
+        var eDate = (document.getElementById("slot-end-date") || {}).value || "";
+
+        preview.textContent =
+            major + " · " + year +
+            "  |  " + day + ", " + partText +
+            "  |  " + subject + (room ? " (" + room + ")" : "") +
+            "  |  Teacher: " + teacherName +
+            "  |  " + sDate + " → " + eDate;
+    }
+
+    bindDateGroup("setup-start-date", "setup-end-date", "setup-academic-year", "setup-one-year-btn", "setup-duration-badge");
+    bindDateGroup("slot-start-date", "slot-end-date", "slot-academic-year", "slot-one-year-btn", "slot-duration-text", updatePreview);
+
+    ["slot-major", "slot-year", "slot-day", "slot-part", "slot-teacher", "slot-subject", "slot-room"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) {
+            el.addEventListener("change", updatePreview);
+            el.addEventListener("input", updatePreview);
+        }
+    });
+    updatePreview();
+})();
+</script>
+{% endblock %}

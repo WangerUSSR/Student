@@ -1,5 +1,7 @@
 .index-wrap {
-    max-width: 1240px;
+    flex: 1;
+    width: 100%;
+    max-width: 100%;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -38,7 +40,7 @@
     position: relative;
     overflow: hidden;
     border-radius: 0;
-    background: #ecfccb;
+    background: #eaf4fb;
 }
 
 .hero-image-box img {
@@ -62,8 +64,8 @@
 .hero-pill {
     padding: 8px 16px;
     border-radius: 0;
-    background: rgba(20, 38, 26, 0.84);
-    color: #ccfb5d;
+    background: rgba(38, 56, 74, 0.84);
+    color: #eaf4fb;
     font-size: 0.84rem;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -111,7 +113,7 @@
 .hero-btn {
     display: inline-block;
     padding: 12px 24px;
-    border-radius: 0;
+    border-radius: 999px;
     font-size: 0.96rem;
     font-weight: 700;
     text-decoration: none;
@@ -119,24 +121,24 @@
 }
 
 .hero-btn.primary {
-    background: linear-gradient(135deg, #2d6a1e, #1b4332);
+    background: linear-gradient(135deg, #3b82b5, #285979);
     color: #ffffff;
-    box-shadow: 0 8px 20px rgba(27, 67, 50, 0.24);
+    box-shadow: 0 8px 20px rgba(40, 89, 121, 0.24);
 }
 
 .hero-btn.primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 24px rgba(27, 67, 50, 0.34);
+    box-shadow: 0 12px 24px rgba(40, 89, 121, 0.34);
 }
 
 .hero-btn.secondary {
-    background: #ecfccb;
-    color: #14261a;
-    border: 1px solid #bef264;
+    background: #eaf4fb;
+    color: #26384a;
+    border: 1px solid #b7cfe2;
 }
 
 .hero-btn.secondary:hover {
-    background: #d9f99d;
+    background: #dbeaf7;
     transform: translateY(-2px);
 }
 
@@ -184,8 +186,8 @@
 .highlight-pill {
     padding: 9px 18px;
     border-radius: 0;
-    background: #f4fce3;
-    border: 1px solid #d9f99d;
+    background: #edf4fb;
+    border: 1px solid #c5d7e8;
     color: var(--text);
     font-size: 0.9rem;
     font-weight: 700;
@@ -234,14 +236,14 @@
 
 .major-card:hover {
     transform: translateY(-6px);
-    border-color: #a3e635;
-    box-shadow: 0 18px 36px rgba(45, 106, 30, 0.16);
+    border-color: #93b9d5;
+    box-shadow: 0 18px 36px rgba(40, 89, 121, 0.16);
 }
 
 .major-photo-curve {
     overflow: hidden;
     border-radius: 0;
-    background: #ecfccb;
+    background: #eaf4fb;
 }
 
 .major-photo-curve img {

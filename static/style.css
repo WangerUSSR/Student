@@ -1,11 +1,11 @@
 :root {
-    --primary: #2d6a1e;
-    --primary-dark: #1b4332;
+    --primary: #3b82b5;
+    --primary-dark: #285979;
     --danger: #dc2626;
-    --background: #f5f9ec;
+    --background: #f4f7fb;
     --surface: #ffffff;
-    --text: #14261a;
-    --border: #cbd8c0;
+    --text: #26384a;
+    --border: #d4deea;
     --success: #ecfdf5;
 }
 
@@ -23,14 +23,21 @@ body {
 }
 
 .container {
+    flex: 1;
     width: 100%;
-    max-width: 1240px;
-    margin: auto;
+    max-width: 100%;
+    margin: 0 auto;
     padding: clamp(18px, 3vw, 30px);
     background: var(--surface);
     border: 1px solid rgba(203, 213, 225, 0.85);
     border-radius: 18px;
     box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+}
+
+.container.form-container,
+.container.records-container,
+.records-container .table-wrap {
+    border-radius: 0;
 }
 
 .form-container {
@@ -103,7 +110,7 @@ select {
 
 input:focus,
 select:focus {
-    outline: 2px solid #bef264;
+    outline: 2px solid #a9c5dc;
     border-color: var(--primary);
 }
 
@@ -132,6 +139,16 @@ select:focus {
     color: #166534;
     border-radius: 10px;
     font-weight: 600;
+}
+
+.approval-note {
+    margin: 0 0 16px;
+    padding: 11px 13px;
+    border-left: 4px solid var(--primary);
+    background: #eaf4fb;
+    color: var(--primary-dark);
+    font-size: 0.9rem;
+    line-height: 1.5;
 }
 
 a {
@@ -167,12 +184,20 @@ a {
     border-color: #94a3b8;
 }
 
+.records-top-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
 .secondary-link {
     display: inline-block;
     padding: 10px 18px;
-    border: 1px solid #bef264;
-    background: #ecfccb;
-    color: #14261a;
+    border: 1px solid #b7cfe2;
+    background: #eaf4fb;
+    color: var(--text);
     border-radius: 999px;
     font-weight: 700;
     font-size: 0.92rem;
@@ -181,7 +206,7 @@ a {
 }
 
 .secondary-link:hover {
-    background: #d9f99d;
+    background: #dbeaf7;
 }
 
 .records-header {
@@ -202,11 +227,29 @@ a {
     display: inline-block;
     padding: 6px 14px;
     border-radius: 999px;
-    background: #ecfccb;
-    border: 1px solid #bef264;
-    color: #1b4332;
+    background: #eaf4fb;
+    border: 1px solid #b7cfe2;
+    color: var(--primary-dark);
     font-size: 0.86rem;
     font-weight: 700;
+}
+
+.download-link {
+    display: inline-block;
+    padding: 9px 16px;
+    border: 1px solid var(--primary-dark);
+    border-radius: 999px;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.download-link:hover {
+    background: var(--primary-dark);
+    color: #ffffff;
 }
 
 .search-bar {
@@ -280,8 +323,8 @@ td {
 }
 
 thead th {
-    background: #14261a;
-    color: #ccfb5d;
+    background: #26384a;
+    color: #eaf4fb;
     font-size: 0.77rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -290,11 +333,11 @@ thead th {
 }
 
 tbody tr:nth-child(even) {
-    background: #f9fcf2;
+    background: #f7fafd;
 }
 
 tbody tr:hover {
-    background: #f0f9d8;
+    background: #edf4fb;
 }
 
 tbody tr:last-child td {
@@ -307,11 +350,11 @@ tbody tr:last-child td {
 
 .name-cell {
     font-weight: 700;
-    color: #14261a;
+    color: #26384a;
 }
 
 .email-cell {
-    color: #2f4536;
+    color: #45596d;
     word-break: break-word;
 }
 
@@ -319,9 +362,9 @@ tbody tr:last-child td {
     display: inline-block;
     padding: 4px 10px;
     border-radius: 8px;
-    background: #f5f9ec;
-    border: 1px solid #cbd8c0;
-    color: #14261a;
+    background: #f4f7fb;
+    border: 1px solid #d4deea;
+    color: #26384a;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.84rem;
     font-weight: 700;
@@ -342,9 +385,9 @@ tbody tr:last-child td {
     display: inline-block;
     padding: 4px 10px;
     border-radius: 8px;
-    background: #ecfccb;
-    border: 1px solid #bef264;
-    color: #1b4332;
+    background: #eaf4fb;
+    border: 1px solid #b7cfe2;
+    color: var(--primary-dark);
     font-size: 0.8rem;
     font-weight: 800;
     letter-spacing: 0.04em;
@@ -362,13 +405,13 @@ tbody tr:last-child td {
 
 .status-still-learning,
 .status-teaching {
-    background: #dcfce7;
-    color: #166534;
+    background: #e7f3ef;
+    color: #27725d;
 }
 
 .status-graduated {
-    background: #e0e7ff;
-    color: #3730a3;
+    background: #dbeafe;
+    color: #1e40af;
 }
 
 .status-change-major {
@@ -450,5 +493,9 @@ tbody tr:last-child td {
         width: 100%;
         justify-content: center;
         text-align: center;
+    }
+
+    .records-top-actions .secondary-link {
+        width: auto;
     }
 }

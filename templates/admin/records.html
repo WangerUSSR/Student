@@ -1,0 +1,69 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_heading %}{{ title }}{% endblock %}
+{% block content %}
+<section class="content-card">
+    <div class="section-heading">
+        <div><p class="topbar-eyebrow">Approved directory</p><h2>{{ title }}</h2></div>
+        <div class="directory-actions">
+            <span class="count-badge">{{ records|length }} records</span>
+            {% if record_type == "student" %}
+                <a class="admin-download" href="{{ url_for('export_admin_students', q=search_query) if search_query else url_for('export_admin_students') }}">Download Excel</a>
+            {% else %}
+                <a class="admin-download" href="{{ url_for('export_admin_teachers', q=search_query) if search_query else url_for('export_admin_teachers') }}">Download Excel</a>
+            {% endif %}
+        </div>
+    </div>
+    <form class="admin-search" method="GET">
+        <input type="search" name="q" value="{{ search_query }}" placeholder="Search by ID or name" aria-label="Search records by ID or name">
+        <button type="submit">Search</button>
+        {% if search_query %}<a href="{{ url_for('admin_students') if record_type == 'student' else url_for('admin_teachers') }}">Clear</a>{% endif %}
+    </form>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead><tr>
+                {% if record_type == "student" %}
+                    <th>Student ID</th><th>Name</th><th>Date of birth</th><th>Email</th><th>Phone</th><th>Major</th><th>Year</th><th>Status</th><th>Actions</th>
+                {% else %}
+                    <th>Teacher ID</th><th>Name</th><th>Date of birth</th><th>Email</th><th>Phone</th><th>Major</th><th>Work year</th><th>Teach year</th><th>Status</th><th>Actions</th>
+                {% endif %}
+            </tr></thead>
+            <tbody>
+            {% for row in records %}
+                <tr>
+                    {% if record_type == "student" %}
+                        <td><span class="id-tag">{{ row.student_id }}</span></td>
+                        <td class="strong-cell">{{ row.student_name }}</td>
+                        <td>{{ row.date_of_birth or "—" }}</td><td>{{ row.email or "—" }}</td>
+                        <td>{{ row.phone or "—" }}</td><td>{{ row.major or "—" }}</td>
+                        <td>{{ student_year_labels.get(row.year|int, row.year or "—") }}</td>
+                    {% else %}
+                        <td><span class="id-tag">{{ row.teacher_id }}</span></td>
+                        <td class="strong-cell">{{ row.teacher_name }}</td>
+                        <td>{{ row.date_of_birth or "—" }}</td><td>{{ row.email or "—" }}</td>
+                        <td>{{ row.phone or "—" }}</td><td>{{ row.major or "—" }}</td>
+                        <td>{{ row.work_year or "—" }}</td><td>{{ row.teach_year or "—" }}</td>
+                    {% endif %}
+                    <td><span class="record-status">{{ row.status or "—" }}</span></td>
+                    <td class="admin-record-actions">
+                        {% if record_type == "student" %}
+                            <a class="record-edit" href="{{ url_for('register', edit_type='student', edit_id=row.student_id) }}">Update</a>
+                            <form method="POST" action="{{ url_for('delete_student', stuno=row.student_id) }}" onsubmit="return confirm('Delete this student record?');">
+                                <button class="record-delete" type="submit">Delete</button>
+                            </form>
+                        {% else %}
+                            <a class="record-edit" href="{{ url_for('register', edit_type='teacher', edit_id=row.teacher_id) }}">Update</a>
+                            <form method="POST" action="{{ url_for('delete_teacher', teacher_id=row.teacher_id) }}" onsubmit="return confirm('Delete this teacher record?');">
+                                <button class="record-delete" type="submit">Delete</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td class="empty-state" colspan="{{ 9 if record_type == 'student' else 10 }}">No {{ record_type }} records found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

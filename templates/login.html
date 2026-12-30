@@ -4,7 +4,295 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Login &amp; Sign Up - Registration Portal</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+<style>
+:root {
+    --primary: #3b82b5;
+    --primary-dark: #285979;
+    --background: #f4f7fb;
+    --surface: #ffffff;
+    --text: #26384a;
+    --muted: #65758a;
+    --border: #d4deea;
+    --success-bg: #e7f6ec;
+    --success-text: #166534;
+    --error-bg: #fee2e2;
+    --error-text: #991b1b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 24px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #dbeaf7 0%, var(--background) 100%);
+    color: var(--text);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 32px 28px;
+    background: var(--surface);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(36, 50, 74, 0.12);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.eyebrow {
+    margin: 0 0 6px;
+    color: var(--primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.auth-header h1 {
+    margin: 0 0 6px;
+    font-size: 1.55rem;
+    color: var(--text);
+}
+
+.subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.message {
+    padding: 11px 13px;
+    margin: 0 0 16px;
+    border-radius: 7px;
+    font-size: 0.92rem;
+    background: var(--success-bg);
+    color: var(--success-text);
+}
+
+.message.error,
+.lockout-notice {
+    background: var(--error-bg);
+    color: var(--error-text);
+}
+
+.lockout-notice {
+    padding: 11px 13px;
+    margin: 0 0 16px;
+    border-radius: 7px;
+    font-size: 0.92rem;
+}
+
+.selector-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    padding: 5px;
+    margin-bottom: 20px;
+    background: #eef2f7;
+    border-radius: 8px;
+}
+
+.tab {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tab:hover {
+    color: var(--text);
+}
+
+#login-view:focus-visible ~ .tabs label[for="login-view"],
+#signup-view:focus-visible ~ .tabs label[for="signup-view"] {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+#login-view:checked ~ .tabs label[for="login-view"],
+#signup-view:checked ~ .tabs label[for="signup-view"] {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+.auth-panel {
+    display: none;
+}
+
+#login-view:checked ~ #login-panel,
+#signup-view:checked ~ #signup-panel {
+    display: block;
+}
+
+.auth-panel h2 {
+    margin: 0 0 14px;
+    font-size: 1.2rem;
+}
+
+.field-label {
+    display: block;
+    margin-top: 13px;
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.field-input {
+    width: 100%;
+    padding: 11px 12px;
+    margin-top: 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.96rem;
+    color: var(--text);
+    background: #ffffff;
+}
+
+.field-input:focus {
+    outline: 2px solid #a9c5dc;
+    border-color: var(--primary);
+}
+
+.password-field {
+    position: relative;
+    margin-top: 6px;
+}
+
+.password-field .field-input {
+    margin-top: 0;
+    padding-right: 46px;
+}
+
+.password-field input[type="password"]::-ms-reveal,
+.password-field input[type="password"]::-ms-clear {
+    display: none;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 7px;
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+    display: grid;
+    place-items: center;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.password-toggle:hover {
+    background: #eef2f7;
+    color: var(--primary-dark);
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.password-toggle svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.password-toggle[aria-pressed="true"] .password-icon-slash {
+    display: none;
+}
+
+.remember-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 0.9rem;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.remember-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.submit-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.submit-btn:hover {
+    background: var(--primary-dark);
+}
+
+.switch-hint {
+    margin: 16px 0 0;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--muted);
+}
+
+.switch-link {
+    color: var(--primary);
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+    body {
+        padding: 14px 10px;
+    }
+
+    .auth-card {
+        padding: 24px 18px;
+    }
+}
+</style>
 </head>
 <body>
 <main class="auth-card">
@@ -30,19 +318,35 @@
 
     <section id="login-panel" class="auth-panel">
         <h2>Account Login</h2>
-        <form method="POST" action="{{ url_for('login') }}">
-            <label class="field-label" for="login-identifier">Username or Email</label>
-            <input class="field-input" id="login-identifier" type="text" name="identifier" placeholder="Enter username or email" autocomplete="username" required>
+        {% if login_lockout_remaining %}
+            <p class="lockout-notice" id="login-lockout-countdown"
+               data-seconds="{{ login_lockout_remaining }}" role="status" aria-live="polite">
+                Login is temporarily disabled. Try again in
+                <span>{{ (login_lockout_remaining + 59) // 60 }} minute(s).</span>
+            </p>
+        {% endif %}
+        <form method="POST" action="{{ url_for('login') }}" autocomplete="off">
+            <label class="field-label" for="account-entry">Username</label>
+            <input class="field-input" id="account-entry" type="text" name="account_entry" autocomplete="off" autocapitalize="none" spellcheck="false" required {% if login_lockout_remaining %}disabled{% endif %}>
 
-            <label class="field-label" for="login-password">Password</label>
-            <input class="field-input" id="login-password" type="password" name="password" placeholder="Enter password" autocomplete="current-password" required>
+            <label class="field-label" for="passphrase-entry">Password</label>
+            <div class="password-field">
+                <input class="field-input" id="passphrase-entry" type="password" name="passphrase_entry" autocomplete="new-password" required {% if login_lockout_remaining %}disabled{% endif %}>
+                <button class="password-toggle" type="button" aria-label="Show password" aria-controls="passphrase-entry" aria-pressed="false" {% if login_lockout_remaining %}disabled{% endif %}>
+                    <svg class="password-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path class="password-icon-slash" d="m3 3 18 18"></path>
+                    </svg>
+                </button>
+            </div>
 
             <label class="remember-row">
-                <input type="checkbox" name="remember_me" value="1">
+                <input type="checkbox" name="remember_me" value="1" {% if login_lockout_remaining %}disabled{% endif %}>
                 <span>Remember me</span>
             </label>
 
-            <button class="submit-btn" type="submit">Login</button>
+            <button class="submit-btn" type="submit" {% if login_lockout_remaining %}disabled{% endif %}>Login</button>
         </form>
         <p class="switch-hint">
             New here? <label class="switch-link" for="signup-view">Create an account</label>
@@ -53,16 +357,16 @@
         <h2>Create Account</h2>
         <form method="POST" action="{{ url_for('signup') }}">
             <label class="field-label" for="signup-username">Username</label>
-            <input class="field-input" id="signup-username" type="text" name="username" placeholder="3-50 characters" minlength="3" maxlength="50" autocomplete="username" required>
+            <input class="field-input" id="signup-username" type="text" name="username" placeholder="Please Enter Username" minlength="3" maxlength="50" autocomplete="username" required>
 
             <label class="field-label" for="signup-email">Email</label>
-            <input class="field-input" id="signup-email" type="email" name="email" placeholder="you@example.com" maxlength="100" autocomplete="email" required>
+            <input class="field-input" id="signup-email" type="email" name="email" placeholder="Please Enter Email" maxlength="100" autocomplete="email" required>
 
             <label class="field-label" for="signup-password">Password</label>
-            <input class="field-input" id="signup-password" type="password" name="password" placeholder="Minimum 6 characters" minlength="6" autocomplete="new-password" required>
+            <input class="field-input" id="signup-password" type="password" name="password" placeholder="Please Enter Password" minlength="6" autocomplete="new-password" required>
 
             <label class="field-label" for="signup-confirm">Confirm Password</label>
-            <input class="field-input" id="signup-confirm" type="password" name="confirm_password" placeholder="Re-enter password" minlength="6" autocomplete="new-password" required>
+            <input class="field-input" id="signup-confirm" type="password" name="confirm_password" placeholder="Conform Password" minlength="6" autocomplete="new-password" required>
 
             <button class="submit-btn" type="submit">Sign Up</button>
         </form>
@@ -71,5 +375,45 @@
         </p>
     </section>
 </main>
+<script>
+    const passwordInput = document.getElementById("passphrase-entry");
+    const passwordToggle = document.querySelector(".password-toggle");
+
+    passwordToggle.addEventListener("click", () => {
+        const isVisible = passwordInput.type === "password";
+        passwordInput.type = isVisible ? "text" : "password";
+        passwordToggle.setAttribute("aria-label", isVisible ? "Hide password" : "Show password");
+        passwordToggle.setAttribute("aria-pressed", String(isVisible));
+    });
+
+    const lockoutCountdown = document.getElementById("login-lockout-countdown");
+    if (lockoutCountdown) {
+        const lockedUntil = Date.now() + Number(lockoutCountdown.dataset.seconds) * 1000;
+        const loginControls = document.querySelectorAll(
+            "#login-panel form input, #login-panel form button"
+        );
+        const countdownText = lockoutCountdown.querySelector("span");
+
+        const updateLockoutCountdown = () => {
+            const remaining = Math.max(0, Math.ceil((lockedUntil - Date.now()) / 1000));
+            if (!remaining) {
+                loginControls.forEach((control) => {
+                    control.disabled = false;
+                });
+                lockoutCountdown.textContent = "You can try logging in now.";
+                return;
+            }
+
+            const minutes = Math.floor(remaining / 60);
+            const seconds = remaining % 60;
+            countdownText.textContent = minutes
+                ? `${minutes} minute(s) ${seconds} second(s).`
+                : `${seconds} second(s).`;
+            window.setTimeout(updateLockoutCountdown, 1000);
+        };
+
+        updateLockoutCountdown();
+    }
+</script>
 </body>
 </html>
